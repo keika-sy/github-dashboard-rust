@@ -7,9 +7,14 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>Dasbor GitHub</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/features.js" defer></script>
+  <script src="/repo-detail.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#konten-utama">Lewati ke konten utama</a>
@@ -34,6 +39,10 @@
           spellcheck="false"
           maxlength="39"
           placeholder="Nama pengguna GitHub"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="user-suggestions"
+          aria-expanded="false"
           aria-describedby="status">
         <button type="submit" class="btn btn-primary">
           <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
@@ -41,10 +50,23 @@
         </button>
       </form>
 
+      <div id="user-suggestions" class="user-suggestions" role="listbox" aria-label="Saran nama pengguna GitHub" hidden></div>
+
       <button id="refresh-btn" type="button" class="btn btn-ghost" aria-label="Muat ulang data">
         <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
         <span>Muat Ulang</span>
       </button>
+
+      <div class="control-pill accent-control">
+        <label class="visually-hidden" for="accent-select">Warna aksen</label>
+        <i class="fa-solid fa-palette" aria-hidden="true"></i>
+        <select id="accent-select" name="accent" aria-label="Warna aksen">
+          <option value="mint" selected>Mint</option>
+          <option value="blue">Biru</option>
+          <option value="violet">Violet</option>
+          <option value="pink">Pink</option>
+        </select>
+      </div>
     </nav>
   </header>
 
@@ -61,6 +83,21 @@
     </div>
 
     <p id="status" class="status" role="status" aria-live="polite">Memuat data…</p>
+
+    <div class="toolbar" role="toolbar" aria-label="Bagikan dan ekspor">
+      <button id="share-btn" type="button" class="btn btn-ghost">
+        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+        <span>Bagikan</span>
+      </button>
+      <button id="copy-summary-btn" type="button" class="btn btn-ghost">
+        <i class="fa-solid fa-copy" aria-hidden="true"></i>
+        <span>Salin Ringkasan</span>
+      </button>
+      <button id="export-btn" type="button" class="btn btn-ghost">
+        <i class="fa-solid fa-download" aria-hidden="true"></i>
+        <span>Ekspor JSON</span>
+      </button>
+    </div>
 
     <noscript>
       <div class="error-state" role="alert">
@@ -117,12 +154,46 @@
       </div>
     </section>
 
+    <section id="pinned-section" class="panel" aria-labelledby="judul-tersemat" hidden>
+      <h2 id="judul-tersemat" class="section-title">
+        <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
+        <span>Repositori Tersemat</span>
+      </h2>
+      <div id="pinned-list" class="repo-list"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="judul-kontribusi">
+      <div class="section-head">
+        <h2 id="judul-kontribusi" class="section-title">
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+          <span>Kontribusi</span>
+        </h2>
+        <p id="contrib-total" class="contrib-total" aria-live="polite">Memuat kontribusi…</p>
+      </div>
+      <div id="contrib-grid" class="contrib-grid" aria-busy="true">
+        <span class="visually-hidden">Memuat grafik kontribusi…</span>
+      </div>
+      <div id="contrib-legend" class="contrib-legend" aria-hidden="true">
+        <span>Sedikit</span>
+        <span class="contrib-cell" data-level="0"></span>
+        <span class="contrib-cell" data-level="1"></span>
+        <span class="contrib-cell" data-level="2"></span>
+        <span class="contrib-cell" data-level="3"></span>
+        <span class="contrib-cell" data-level="4"></span>
+        <span>Banyak</span>
+      </div>
+    </section>
+
     <div class="two-column">
       <section class="panel" aria-labelledby="judul-bahasa">
         <h2 id="judul-bahasa" class="section-title">
           <i class="fa-solid fa-code" aria-hidden="true"></i>
           <span>Bahasa Pemrograman</span>
         </h2>
+        <div class="language-donut-wrap">
+          <div id="language-donut" class="language-donut" aria-hidden="true"></div>
+          <div id="donut-legend" class="donut-legend"></div>
+        </div>
         <div id="language-list" class="language-list" aria-busy="true">
           <div class="language-row" aria-hidden="true">
             <div class="skeleton skeleton-line"></div>
@@ -145,6 +216,21 @@
           <i class="fa-solid fa-bolt" aria-hidden="true"></i>
           <span>Aktivitas Terbaru</span>
         </h2>
+        <div class="control-pill activity-filter-control">
+          <label class="visually-hidden" for="activity-filter">Saring aktivitas</label>
+          <i class="fa-solid fa-filter" aria-hidden="true"></i>
+          <select id="activity-filter" name="activity-filter">
+            <option value="all" selected>Semua aktivitas</option>
+            <option value="push">Push</option>
+            <option value="pull">Pull request</option>
+            <option value="issues">Issue</option>
+            <option value="star">Star</option>
+            <option value="create">Pembuatan</option>
+            <option value="release">Rilis</option>
+            <option value="other">Lainnya</option>
+          </select>
+        </div>
+        <div id="activity-pattern" class="activity-pattern"></div>
         <div id="activity-list" class="activity-list" aria-busy="true">
           <div class="activity-item" aria-hidden="true">
             <div class="skeleton skeleton-line"></div>
@@ -162,6 +248,34 @@
         </div>
       </section>
     </div>
+
+    <section class="panel" aria-labelledby="judul-banding">
+      <h2 id="judul-banding" class="section-title">
+        <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+        <span>Bandingkan Pengguna</span>
+      </h2>
+      <form id="compare-form" class="compare-form" autocomplete="off">
+        <div class="control-pill compare-control">
+          <label class="visually-hidden" for="compare-input">Nama pengguna pembanding</label>
+          <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+          <input
+            id="compare-input"
+            name="compare-username"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="39"
+            placeholder="Nama pengguna pembanding">
+        </div>
+        <button id="compare-btn" type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+          <span>Bandingkan</span>
+        </button>
+      </form>
+      <div id="compare-result" class="compare-result" aria-live="polite"></div>
+    </section>
 
     <section class="panel" aria-labelledby="judul-repositori">
       <div class="section-head">
@@ -222,6 +336,15 @@
       </div>
     </section>
   </main>
+
+  <div id="repo-modal" class="repo-modal" role="dialog" aria-modal="true" aria-label="Detail repositori" hidden>
+    <div class="repo-modal-card">
+      <button id="repo-modal-close" type="button" class="btn btn-ghost repo-modal-close" aria-label="Tutup detail repositori">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <div id="repo-modal-content" class="repo-modal-content"></div>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <p>

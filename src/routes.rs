@@ -33,6 +33,7 @@ pub fn build_app(state: AppState) -> Router {
         .route("/api/profile", get(profile))
         .route("/api/repos", get(repos))
         .route("/api/activity", get(activity))
+        .merge(crate::routes_extra::extra_routes())
         .fallback(not_found)
         .layer(CorsLayer::permissive())
         .layer(TraceLayer::new_for_http())

@@ -31,6 +31,31 @@ dan tidak ada build step frontend: satu binary, langsung jalan.
 - **Error JSON konsisten** — semua kegagalan API memakai bentuk
   `{"error": {"code": "...", "message": "..."}}`.
 
+### Baru di v0.2
+
+- **Grafik kontribusi** — heatmap kalender kontribusi setahun terakhir
+  beserta totalnya, diambil dari grafik publik GitHub (tanpa token).
+- **Pin repo favorit** — sematkan repositori pilihan di panel khusus;
+  pilihan tersimpan di browser (`localStorage`).
+- **Mode banding dua user** — dua profil berdampingan (repo, bintang,
+  fork, followers, following, open issue, bahasa teratas) dengan penanda
+  pemenang per metrik.
+- **Donut bahasa** — grafik lingkaran distribusi bahasa (6 teratas +
+  lainnya) dengan legenda persentase, melengkapi bar bahasa.
+- **Filter + pola aktivitas** — saring aktivitas per jenis event
+  (push/PR/issue/star/create/release/lainnya), plus pola hari aktif dan
+  jam tersibuk (WIB).
+- **Detail repo** — klik kartu repo untuk panel detail: rincian bahasa
+  per byte, kontributor teratas, rilis terakhir, dan commit terbaru.
+- **Pencarian user** — saran akun GitHub langsung saat mengetik username,
+  lengkap dengan navigasi keyboard.
+- **Bagikan & ekspor** — salin/bagikan tautan `?user=<nama>`, salin
+  ringkasan teks profil + statistik, dan unduh data dashboard sebagai JSON.
+- **Pilihan warna aksen** — mint, biru, violet, atau pink; tersimpan
+  otomatis di browser.
+- **PWA** — dapat di-install ke home screen ponsel; service worker
+  men-cache shell aplikasi dan memakai network-first untuk `/api/`.
+
 ## Quick Start
 
 Prasyarat: toolchain Rust edisi 2021 (stable terbaru disarankan).
@@ -78,26 +103,35 @@ HOST=0.0.0.0 PORT=8080 GITHUB_USERNAME=octocat cargo run --release
 
 ## API
 
-Semua endpoint mengembalikan JSON, kecuali aset statis di tiga baris
-pertama. Parameter `user` bersifat opsional di semua endpoint data; bila
-dikosongkan dipakai `GITHUB_USERNAME`.
+Semua endpoint mengembalikan JSON, kecuali aset statis. Parameter `user`
+bersifat opsional di endpoint data berbasis pengguna; bila dikosongkan
+dipakai `GITHUB_USERNAME`. Parameter `q`, `owner`, dan `name` wajib diisi
+pada endpoint yang memakainya.
 
 | Method | Endpoint                    | Keterangan                                                                 |
 | ------ | --------------------------- | -------------------------------------------------------------------------- |
 | `GET`  | `/`                         | Halaman dashboard (`static/index.html`, tertanam di binary).               |
 | `GET`  | `/style.css`                | Stylesheet dashboard.                                                      |
 | `GET`  | `/app.js`                   | Script frontend dashboard.                                                 |
+| `GET`  | `/features.js`              | Script v0.2: kontribusi, banding user, donut bahasa, filter aktivitas.     |
+| `GET`  | `/repo-detail.js`           | Script v0.2: modal detail repo + saran pencarian user.                     |
+| `GET`  | `/manifest.webmanifest`     | Manifest PWA (`application/manifest+json`).                                |
+| `GET`  | `/sw.js`                    | Service worker PWA (cache shell, network-first untuk `/api/`).             |
+| `GET`  | `/icon.svg`                 | Ikon PWA.                                                                  |
 | `GET`  | `/api/health`               | Status layanan: `{"status":"ok","service":"github-dashboard-rust","version":"..."}`. |
 | `GET`  | `/api/dashboard?user=<nama>`| Payload gabungan: `profile`, `stats`, `repos`, `activity`, `generated_at`. Cache-first. |
 | `GET`  | `/api/profile?user=<nama>`  | Profil publik pengguna GitHub.                                            |
 | `GET`  | `/api/repos?user=<nama>`    | Repositori publik (maks. 300, terurut terbaru diperbarui).                 |
 | `GET`  | `/api/activity?user=<nama>` | Aktivitas publik terbaru (maks. 30 event).                                 |
+| `GET`  | `/api/contributions?user=<nama>` | Kalender kontribusi: `user`, `total`, `days[]` (`date`, `count`, `level`). |
+| `GET`  | `/api/search/users?q=<kata>`| Pencarian user GitHub (maks. 8 hasil): `total_count`, `items[]`.           |
+| `GET`  | `/api/repo?owner=<nama>&name=<repo>` | Detail repo: `repo`, `languages[]`, `contributors[]`, `latest_release`, `recent_commits[]`. |
 
 Kode error yang mungkin dikembalikan:
 
 | HTTP | `code`           | Arti                                                        |
 | ---- | ---------------- | ----------------------------------------------------------- |
-| 400  | `invalid_input`  | Username tidak memenuhi aturan penamaan GitHub.             |
+| 400  | `invalid_input`  | Username/nama repo/query tidak valid, atau parameter wajib kosong. |
 | 404  | `not_found`      | Pengguna tidak ditemukan, atau route tidak dikenal.        |
 | 429  | `rate_limited`   | Rate limit GitHub API tercapai; coba lagi nanti / pakai token. |
 | 502  | `upstream_error` | GitHub API mengembalikan error lain atau tidak terjangkau.  |
@@ -107,6 +141,9 @@ Contoh:
 
 ```bash
 curl "http://127.0.0.1:3000/api/dashboard?user=octocat"
+curl "http://127.0.0.1:3000/api/contributions?user=octocat"
+curl "http://127.0.0.1:3000/api/search/users?q=octo"
+curl "http://127.0.0.1:3000/api/repo?owner=octocat&name=Hello-World"
 curl "http://127.0.0.1:3000/api/health"
 ```
 
@@ -126,12 +163,18 @@ src/
   error.rs    AppError -> respons JSON + status HTTP yang konsisten
   state.rs    AppState bersama (config, klien GitHub, cache)
   routes.rs   Router Axum: aset statis, /api/*, CORS, tracing
+  models_extra.rs  Struct v0.2: kontribusi, pencarian user, detail repo
+  github_extra.rs  Klien v0.2: kontribusi, search users, detail repo
+  routes_extra.rs  Route v0.2: /api/contributions|search/users|repo, PWA
 static/
   index.html  Markup dashboard (semantik, lang="id")
   style.css   Dark Liquid Glass, responsif, prefers-reduced-motion
-  app.js      Fetch /api/dashboard, render, filter + sort sisi klien
+  app.js      Fetch /api/dashboard, render, filter + sort, pin, ekspor, aksen
+  features.js Kontribusi heatmap, banding user, donut bahasa, pola aktivitas
+  repo-detail.js  Modal detail repo + saran pencarian user
+  manifest.webmanifest / sw.js / icon.svg   Aset PWA
 tests/
-  api.rs      Contract test statis: ID elemen wajib + bentuk JSON GitHub
+  api.rs      Contract test statis: ID elemen wajib + PWA + bentuk JSON GitHub
 ```
 
 Alur permintaan `GET /api/dashboard`:

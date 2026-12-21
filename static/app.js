@@ -6,6 +6,9 @@
  */
 
 const STORAGE_KEY = "gh-dashboard-user";
+const PINNED_KEY = "gh-dashboard-pinned";
+const ACCENT_KEY = "gh-dashboard-accent";
+const ACCENTS = ["mint", "blue", "violet", "pink"];
 const DEFAULT_USER = "keika-sy";
 
 const els = {
@@ -21,10 +24,17 @@ const els = {
   repoList: document.getElementById("repo-list"),
   activityList: document.getElementById("activity-list"),
   generatedAt: document.getElementById("generated-at"),
+  shareBtn: document.getElementById("share-btn"),
+  copySummaryBtn: document.getElementById("copy-summary-btn"),
+  exportBtn: document.getElementById("export-btn"),
+  accentSelect: document.getElementById("accent-select"),
+  pinnedSection: document.getElementById("pinned-section"),
+  pinnedList: document.getElementById("pinned-list"),
 };
 
 let allRepos = [];
 let currentUser = DEFAULT_USER;
+let currentData = null;
 let requestSeq = 0;
 
 /* ---------- util: escape & format ---------- */
@@ -202,6 +212,8 @@ function renderError(message) {
   if (els.repoList) els.repoList.innerHTML = emptyState("fa-solid fa-folder-open", "Tidak ada repositori untuk ditampilkan.");
   if (els.activityList) els.activityList.innerHTML = emptyState("fa-solid fa-bolt", "Tidak ada aktivitas untuk ditampilkan.");
   allRepos = [];
+  currentData = null;
+  renderPinned();
 }
 
 /* ---------- render: profile ---------- */
@@ -311,6 +323,46 @@ function renderLanguages(stats) {
 
 /* ---------- render: repos (filter + sort client-side) ---------- */
 
+function pinnedRepos() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PINNED_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string" && v) : [];
+  } catch {
+    return [];
+  }
+}
+
+function isPinned(fullName) {
+  return pinnedRepos().includes(fullName);
+}
+
+function togglePinned(fullName) {
+  if (!fullName) return;
+  const pinned = pinnedRepos();
+  const idx = pinned.indexOf(fullName);
+  if (idx >= 0) pinned.splice(idx, 1);
+  else pinned.push(fullName);
+  try {
+    localStorage.setItem(PINNED_KEY, JSON.stringify(pinned));
+  } catch {
+    /* localStorage tidak tersedia: abaikan */
+  }
+  renderRepos();
+  renderPinned();
+  setStatus(
+    idx >= 0 ? "Pin " + fullName + " dilepas." : fullName + " disematkan di panel pin.",
+    "ok"
+  );
+}
+
+function renderPinned() {
+  if (!els.pinnedSection || !els.pinnedList) return;
+  const pinned = new Set(pinnedRepos());
+  const repos = allRepos.filter((repo) => pinned.has(repo.full_name));
+  els.pinnedSection.hidden = repos.length === 0;
+  els.pinnedList.innerHTML = repos.map(repoCard).join("");
+}
+
 function repoCard(repo) {
   const badges = [];
   if (repo.private) badges.push('<span class="badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> Private</span>');
@@ -333,8 +385,16 @@ function repoCard(repo) {
       escapeHtml(fmtRelative(repo.pushed_at || repo.updated_at)) + "</span>"
   );
 
+  const fullName = repo.full_name || repo.name || "";
+  const pinned = isPinned(fullName);
+
   return (
     '<article class="repo-card">' +
+      '<button type="button" class="pin-btn' + (pinned ? " is-pinned" : "") +
+        '" data-pin="' + escapeHtml(fullName) + '" aria-pressed="' + String(pinned) +
+        '" aria-label="' + escapeHtml((pinned ? "Lepas pin " : "Sematkan ") + fullName) +
+        '" title="' + escapeHtml(pinned ? "Lepas pin" : "Sematkan repo") + '">' +
+        '<i class="fa-solid fa-thumbtack" aria-hidden="true"></i></button>' +
       '<h3><a href="' + safeUrl(repo.html_url) + '" target="_blank" rel="noopener noreferrer">' +
         '<i class="fa-solid fa-book-open" aria-hidden="true"></i> ' + escapeHtml(repo.name || "-") + "</a></h3>" +
       (repo.description ? "<p>" + escapeHtml(repo.description) + "</p>" : "<p>Tidak ada deskripsi.</p>") +
@@ -464,16 +524,18 @@ async function loadDashboard(user) {
     if (!res.ok) throw new Error(apiErrorMessage(data, res.status));
     if (!data || typeof data !== "object") throw new Error("Respons server tidak valid.");
 
+    currentData = data;
     allRepos = Array.isArray(data.repos) ? data.repos : [];
     renderProfile(data.profile);
     renderStats(data.profile, data.stats);
     renderLanguages(data.stats);
     renderRepos();
+    renderPinned();
     renderActivity(data.activity);
 
     const fetchedAt = parseDate(data.generated_at) || new Date();
     if (els.generatedAt) {
-      els.generatedAt.textContent = "Diperbarui " + fmtDateTime(fetchedAt);
+      els.generatedAt.textContent = fmtDateTime(fetchedAt);
     }
 
     try {
@@ -482,20 +544,169 @@ async function loadDashboard(user) {
       /* localStorage tidak tersedia: abaikan */
     }
     if (els.input && els.input.value.trim() !== username) els.input.value = username;
+    try {
+      history.replaceState(null, "", "?user=" + encodeURIComponent(username));
+    } catch {
+      /* abaikan */
+    }
     setStatus("Menampilkan dashboard @" + username + ".", "ok");
+    document.dispatchEvent(
+      new CustomEvent("ghdash:loaded", { detail: { user: username, data } })
+    );
   } catch (err) {
     if (seq !== requestSeq) return;
     const message = err && err.message ? err.message : "Gagal memuat data. Periksa koneksi lalu coba lagi.";
     setStatus(message, "error");
     renderError(message);
+    document.dispatchEvent(
+      new CustomEvent("ghdash:error", { detail: { user: username, error: message } })
+    );
   } finally {
     if (seq === requestSeq) setLoading(false);
   }
 }
 
+/* ---------- toolbar: bagikan / salin ringkasan / ekspor ---------- */
+
+async function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  try {
+    if (!document.execCommand("copy")) throw new Error("copy gagal");
+  } finally {
+    area.remove();
+  }
+}
+
+function shareUrl() {
+  return (
+    location.origin + location.pathname + "?user=" + encodeURIComponent(currentUser)
+  );
+}
+
+async function shareDashboard() {
+  const url = shareUrl();
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Dasbor GitHub @" + currentUser,
+        text: "Lihat dashboard GitHub @" + currentUser,
+        url,
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return; // pengguna membatalkan
+      /* lanjut fallback clipboard */
+    }
+  }
+  try {
+    await copyText(url);
+    setStatus("Tautan dashboard @" + currentUser + " disalin.", "ok");
+  } catch {
+    setStatus("Gagal menyalin tautan: " + url, "error");
+  }
+}
+
+function summaryText() {
+  if (!currentData) return "";
+  const p = currentData.profile || {};
+  const s = currentData.stats || {};
+  const langs = Array.isArray(s.languages) ? s.languages : [];
+  const lines = [
+    "Dasbor GitHub @" + (p.login || currentUser) +
+      (p.name ? " (" + p.name + ")" : ""),
+    p.html_url || "https://github.com/" + currentUser,
+    "Repositori: " + fmtNumber(s.total_repos) +
+      " · Bintang: " + fmtNumber(s.total_stars) +
+      " · Fork: " + fmtNumber(s.total_forks),
+    "Pengikut: " + fmtNumber(p.followers) +
+      " · Mengikuti: " + fmtNumber(p.following) +
+      " · Issue terbuka: " + fmtNumber(s.total_open_issues),
+  ];
+  if (langs.length) {
+    lines.push(
+      "Bahasa teratas: " +
+        langs.slice(0, 3).map((l) => l.language + " (" + fmtNumber(l.repos) + " repo)").join(", ")
+    );
+  }
+  lines.push(shareUrl());
+  return lines.join("\n");
+}
+
+async function copySummary() {
+  const text = summaryText();
+  if (!text) {
+    setStatus("Belum ada data untuk disalin. Muat dashboard dulu.", "error");
+    return;
+  }
+  try {
+    await copyText(text);
+    setStatus("Ringkasan @" + currentUser + " disalin.", "ok");
+  } catch {
+    setStatus("Gagal menyalin ringkasan.", "error");
+  }
+}
+
+function exportJson() {
+  if (!currentData) {
+    setStatus("Belum ada data untuk diekspor. Muat dashboard dulu.", "error");
+    return;
+  }
+  const blob = new Blob([JSON.stringify(currentData, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "github-dashboard-" + currentUser + ".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus("Data @" + currentUser + " diekspor sebagai JSON.", "ok");
+}
+
+/* ---------- aksen warna ---------- */
+
+function applyAccent(accent) {
+  const value = ACCENTS.includes(accent) ? accent : "mint";
+  document.documentElement.dataset.accent = value;
+  if (els.accentSelect) els.accentSelect.value = value;
+  try {
+    localStorage.setItem(ACCENT_KEY, value);
+  } catch {
+    /* abaikan */
+  }
+}
+
+function initAccent() {
+  let saved = "mint";
+  try {
+    saved = localStorage.getItem(ACCENT_KEY) || "mint";
+  } catch {
+    /* abaikan */
+  }
+  applyAccent(saved);
+}
+
 /* ---------- init & events ---------- */
 
 function initialUser() {
+  try {
+    const fromUrl = new URLSearchParams(location.search).get("user");
+    if (fromUrl && fromUrl.trim()) return fromUrl.trim();
+  } catch {
+    /* abaikan */
+  }
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && saved.trim()) return saved.trim();
@@ -528,6 +739,41 @@ if (els.repoSearch) {
 
 if (els.sortSelect) {
   els.sortSelect.addEventListener("change", renderRepos);
+}
+
+document.addEventListener("click", (event) => {
+  const btn = event.target.closest ? event.target.closest(".pin-btn") : null;
+  if (!btn) return;
+  event.preventDefault();
+  togglePinned(btn.dataset.pin || "");
+});
+
+if (els.shareBtn) els.shareBtn.addEventListener("click", shareDashboard);
+if (els.copySummaryBtn) els.copySummaryBtn.addEventListener("click", copySummary);
+if (els.exportBtn) els.exportBtn.addEventListener("click", exportJson);
+if (els.accentSelect) {
+  els.accentSelect.addEventListener("change", () => applyAccent(els.accentSelect.value));
+}
+
+window.GHDash = {
+  getData: () => currentData,
+  getUser: () => currentUser,
+  escapeHtml,
+  safeUrl,
+  fmtNumber,
+  fmtDate,
+  fmtRelative,
+  humanizeEventType,
+  loadDashboard,
+  repoCard,
+};
+
+initAccent();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {
+    /* PWA opsional: abaikan kegagalan registrasi */
+  });
 }
 
 const startUser = initialUser();

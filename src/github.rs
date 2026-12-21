@@ -10,9 +10,9 @@ const ACCEPT_VALUE: &str = "application/vnd.github+json";
 const API_VERSION_VALUE: &str = "2022-11-28";
 
 pub struct GitHubClient {
-    http: reqwest::Client,
-    token: Option<String>,
-    base_url: String,
+    pub(crate) http: reqwest::Client,
+    pub(crate) token: Option<String>,
+    pub(crate) base_url: String,
 }
 
 impl GitHubClient {
