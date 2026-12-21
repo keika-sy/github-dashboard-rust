@@ -1,0 +1,23 @@
+[Unit]
+Description=GitHub Dashboard Rust
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/opt/github-dashboard-rust/github-dashboard-rust
+Environment=HOST=127.0.0.1
+Environment=PORT=3210
+Environment=GITHUB_USERNAME=keika-sy
+Environment=CACHE_TTL_SECS=300
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
