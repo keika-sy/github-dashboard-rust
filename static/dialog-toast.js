@@ -428,6 +428,7 @@
     select.addEventListener("change", function () { syncPickerButton(picker); });
 
     select.classList.add("picker-native-hidden");
+    select.style.display = "none";
     select.setAttribute("aria-hidden", "true");
     select.tabIndex = -1;
     select.parentNode.insertBefore(button, select.nextSibling);

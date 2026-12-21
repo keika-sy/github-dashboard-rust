@@ -973,7 +973,8 @@ footer {
   border-top: 1px solid var(--stroke-soft);
 }
 
-.activity-item i:first-child,
+.activity-item > .stat-icon i,
+.activity-item > i:first-child,
 .activity-icon {
   flex: 0 0 auto;
   display: inline-flex;

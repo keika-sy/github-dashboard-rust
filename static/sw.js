@@ -1,14 +1,14 @@
 // Service worker Dasbor GitHub — PWA shell cache.
 // Aset shell: stale-while-revalidate, jadi deploy baru tidak pernah
 // membuat pengguna terjebak JS/CSS lama walau versi cache lupa dinaikkan.
-const CACHE_NAME = "ghdash-v5";
+const CACHE_NAME = "ghdash-v6";
 const SHELL_ASSETS = [
   "/",
-  "/style.css",
-  "/app.js",
-  "/features.js",
-  "/repo-detail.js",
-  "/dialog-toast.js",
+  "/style.css?v=0.3.2",
+  "/app.js?v=0.3.2",
+  "/features.js?v=0.3.2",
+  "/repo-detail.js?v=0.3.2",
+  "/dialog-toast.js?v=0.3.2",
   "/icon.svg",
   "/icon-192.png",
   "/icon-512.png",
@@ -45,6 +45,21 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Navigasi: network-first agar HTML+aset selalu satu versi;
+  // cache hanya cadangan offline.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
+          return response;
+        })
+        .catch(() => caches.match("/"))
+    );
+    return;
+  }
 
   // API: network-only, respons data tidak disimpan di cache.
   // Offline -> JSON error yang sama bentuknya dengan API.

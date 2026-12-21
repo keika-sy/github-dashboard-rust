@@ -31,6 +31,13 @@ dan tidak ada build step frontend: satu binary, langsung jalan.
 - **Error JSON konsisten** — semua kegagalan API memakai bentuk
   `{"error": {"code": "...", "message": "..."}}`.
 
+### Baru di v0.3.2
+
+Perbaikan campuran aset lama/baru dari cache service worker (terlihat di HP:
+select native + tombol dialog tampil dobel, CSS lama): aset shell berversi
+(`?v=`), navigasi network-first, select native disembunyikan inline oleh JS,
+ikon jam aktivitas tidak lagi ikut gaya lingkaran ikon utama.
+
 ### Baru di v0.3.1
 
 Perbaikan 7 temuan QA browser: aktivitas urut kronologis (API events GitHub
