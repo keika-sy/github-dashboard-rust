@@ -312,7 +312,7 @@
             "<strong>" +
             escapeHtml(s.pct.toFixed(1).replace(".", ",")) + "%" +
             "</strong>" +
-            "<span>" + escapeHtml(fmtNumber(s.repos)) + " repo</span>" +
+            "<span class=\"donut-repos\">" + escapeHtml(fmtNumber(s.repos)) + " repo</span>" +
             "</div>"
         )
         .join("");

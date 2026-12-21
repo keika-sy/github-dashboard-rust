@@ -310,6 +310,14 @@ function renderStats(profile, stats) {
 
 /* ---------- render: languages ---------- */
 
+const GITHUB_LANG_COLORS = {
+  JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26",
+  CSS: "#663399", Python: "#3572A5", Java: "#b07219", Shell: "#89e051",
+  Rust: "#dea584", Go: "#00ADD8", PHP: "#4F5D95", "C++": "#f34b7d",
+  C: "#555555", "C#": "#178600", Ruby: "#701516", Swift: "#F05138",
+  Kotlin: "#A97BFF", Dart: "#00B4AB", Vue: "#41b883", Lua: "#000080",
+};
+
 function renderLanguages(stats) {
   if (!els.languageList) return;
   const languages = stats && Array.isArray(stats.languages) ? stats.languages : [];
@@ -330,7 +338,8 @@ function renderLanguages(stats) {
             '<i class="fa-solid fa-star" aria-hidden="true"></i> ' + escapeHtml(fmtNumber(lang.stars)) + "</span>" +
           '<div class="language-bar" role="img" aria-label="' +
             escapeHtml((lang.language || "-") + ": " + repos + " repositori") + '">' +
-            '<div class="language-fill" style="width:' + pct + '%"></div>' +
+            '<div class="language-fill" style="width:' + pct + "%;background:" +
+              (GITHUB_LANG_COLORS[lang.language] || "var(--mint)") + '"></div>' +
           "</div>" +
         "</div>"
       );

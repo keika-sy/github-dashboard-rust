@@ -31,6 +31,12 @@ dan tidak ada build step frontend: satu binary, langsung jalan.
 - **Error JSON konsisten** — semua kegagalan API memakai bentuk
   `{"error": {"code": "...", "message": "..."}}`.
 
+### Baru di v0.3.3
+
+Footer "Make by KeiAgent and Keya", legenda donut tidak patah baris
+("14 repo" utuh), bar bahasa memakai warna resmi GitHub konsisten dengan
+donut dan legenda.
+
 ### Baru di v0.3.2
 
 Perbaikan campuran aset lama/baru dari cache service worker (terlihat di HP:

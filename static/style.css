@@ -3533,3 +3533,22 @@ body {
   align-items: center;
   gap: 0.35rem;
 }
+
+/* v0.3.3: legenda donut utuh satu baris per item */
+.donut-legend-item {
+  white-space: nowrap;
+}
+.donut-legend-item .donut-repos {
+  color: var(--text-3);
+  font-size: 0.85em;
+}
+@media (max-width: 520px) {
+  #donut-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.8rem;
+  }
+  .donut-legend-item {
+    font-size: 0.85rem;
+    gap: 0.4rem;
+  }
+}
