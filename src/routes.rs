@@ -122,7 +122,7 @@ async fn activity(
 }
 
 async fn not_found() -> AppError {
-    AppError::NotFound("route not found".to_string())
+    AppError::NotFound("Rute tidak ditemukan".to_string())
 }
 
 /// Resolve the `?user=` query parameter, falling back to the configured

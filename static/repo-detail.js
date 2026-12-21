@@ -81,8 +81,8 @@
     if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
   }
 
-  function badge(label, icon) {
-    return '<span class="badge"><i class="fa-solid ' + icon +
+  function badge(label, icon, cls) {
+    return '<span class="badge' + (cls ? " " + cls : "") + '"><i class="fa-solid ' + icon +
       '" aria-hidden="true"></i> ' + escapeHtml(label) + "</span>";
   }
 
@@ -94,17 +94,17 @@
     var release = data.latest_release || null;
 
     var badges = "";
-    if (repo.private) badges += badge("Private", "fa-lock");
+    if (repo.private) badges += badge("Privat", "fa-lock");
     if (repo.fork) badges += badge("Fork", "fa-code-fork");
-    if (repo.archived) badges += badge("Archived", "fa-box-archive");
-    if (repo.language) badges += badge(repo.language, "fa-code");
+    if (repo.archived) badges += badge("Diarsipkan", "fa-box-archive");
+    if (repo.language) badges += badge(repo.language, "fa-code", "badge-lang");
 
     var stats =
       '<div class="repo-detail-stats">' +
-      stat("fa-star", repo.stargazers_count, "Stars") +
-      stat("fa-code-fork", repo.forks_count, "Forks") +
-      stat("fa-circle-dot", repo.open_issues_count, "Issues") +
-      stat("fa-eye", repo.watchers_count, "Watchers") +
+      stat("fa-star", repo.stargazers_count, "Bintang") +
+      stat("fa-code-fork", repo.forks_count, "Fork") +
+      stat("fa-circle-dot", repo.open_issues_count, "Issue") +
+      stat("fa-eye", repo.watchers_count, "Pengamat") +
       stat("fa-database", repo.size, "KB") +
       "</div>";
 
@@ -122,7 +122,7 @@
           LANG_COLORS[i % LANG_COLORS.length] + '"></span>' +
           escapeHtml(lang.language) +
           ' <span class="repo-detail-lang-pct">' +
-          (Number(lang.percent) || 0).toLocaleString("id-ID") + "%</span></li>";
+          fmtPercent(lang.percent) + "</span></li>";
       }).join("");
       langHtml =
         '<section class="repo-detail-section"><h3><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Bahasa</h3>' +
@@ -188,7 +188,7 @@
         ? '<p class="repo-detail-desc">' + escapeHtml(repo.description) + "</p>" : "") +
       '<p class="repo-detail-muted">Diperbarui ' + escapeHtml(fmtRelative(repo.updated_at)) +
       (repo.default_branch
-        ? ' · branch <code>' + escapeHtml(repo.default_branch) + "</code>" : "") +
+        ? ' · cabang <code>' + escapeHtml(repo.default_branch) + "</code>" : "") +
       "</p></div>" +
       stats + langHtml + contribHtml + releaseHtml + commitsHtml +
       '<p class="repo-detail-actions"><a class="repo-detail-github-link" href="' +
@@ -203,6 +203,12 @@
         '<span class="repo-detail-stat-value">' + fmtNumber(value) + "</span>" +
         '<span class="repo-detail-stat-label">' + escapeHtml(label) + "</span></div>";
     }
+  }
+
+  function fmtPercent(value) {
+    var pct = Number(value) || 0;
+    if (pct > 0 && pct < 0.1) return "<0,1%";
+    return pct.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%";
   }
 
   function loadRepoDetail(owner, name) {

@@ -76,7 +76,7 @@ impl From<reqwest::Error> for AppError {
         // Detail goes to the server log only; the client message stays
         // generic so request internals are never echoed back.
         tracing::warn!(error = %err, "GitHub API request failed");
-        AppError::Upstream("failed to reach the GitHub API".to_string())
+        AppError::Upstream("Tidak bisa menghubungi API GitHub".to_string())
     }
 }
 

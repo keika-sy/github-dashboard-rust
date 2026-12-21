@@ -34,7 +34,7 @@ impl GitHubClient {
         let q = q.trim();
         if q.is_empty() || q.chars().count() > 100 || q.chars().any(char::is_control) {
             return Err(AppError::InvalidInput(
-                "search query must be 1-100 characters without control characters".to_string(),
+                "Kata kunci pencarian harus 1-100 karakter tanpa karakter kontrol".to_string(),
             ));
         }
         let url = format!(
@@ -201,9 +201,9 @@ impl GitHubClient {
 /// never echoed to API consumers.
 fn map_status(code: u16) -> AppError {
     match code {
-        404 => AppError::NotFound("GitHub resource not found".to_string()),
-        403 | 429 => AppError::RateLimited("GitHub API rate limit exceeded".to_string()),
-        other => AppError::Upstream(format!("GitHub API returned status {other}")),
+        404 => AppError::NotFound("Data GitHub tidak ditemukan".to_string()),
+        403 | 429 => AppError::RateLimited("Batas permintaan API GitHub tercapai, coba lagi nanti".to_string()),
+        other => AppError::Upstream(format!("API GitHub membalas status {other}")),
     }
 }
 
@@ -217,7 +217,7 @@ fn validate_repo_name(name: &str) -> Result<(), AppError> {
         Ok(())
     } else {
         Err(AppError::InvalidInput(
-            "repository name must be 1-100 characters of letters, digits, '.', '_' or '-'"
+            "Nama repositori harus 1-100 karakter: huruf, angka, titik, garis bawah, atau tanda hubung"
                 .to_string(),
         ))
     }

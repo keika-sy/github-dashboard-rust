@@ -199,13 +199,23 @@ fn manifest_is_valid_installable_pwa() {
         }),
         "manifest icons must reference icon.svg"
     );
+    for (src, sizes) in [("/icon-192.png", "192x192"), ("/icon-512.png", "512x512")] {
+        assert!(
+            icons.iter().any(|icon| {
+                icon.get("src").and_then(Value::as_str) == Some(src)
+                    && icon.get("sizes").and_then(Value::as_str) == Some(sizes)
+                    && icon.get("type").and_then(Value::as_str) == Some("image/png")
+            }),
+            "manifest icons must include PNG {src} {sizes} for installability"
+        );
+    }
 }
 
 #[test]
 fn service_worker_caches_shell_and_bypasses_api() {
     assert!(
-        SERVICE_WORKER.contains("ghdash-v2"),
-        "sw.js must use the ghdash-v2 cache version"
+        SERVICE_WORKER.contains("ghdash-v3"),
+        "sw.js must use the ghdash-v3 cache version"
     );
     for asset in [
         "/style.css",

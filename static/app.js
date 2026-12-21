@@ -365,9 +365,9 @@ function renderPinned() {
 
 function repoCard(repo) {
   const badges = [];
-  if (repo.private) badges.push('<span class="badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> Private</span>');
+  if (repo.private) badges.push('<span class="badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> Privat</span>');
   if (repo.fork) badges.push('<span class="badge"><i class="fa-solid fa-code-fork" aria-hidden="true"></i> Fork</span>');
-  if (repo.archived) badges.push('<span class="badge"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archived</span>');
+  if (repo.archived) badges.push('<span class="badge"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Diarsipkan</span>');
 
   const topics = Array.isArray(repo.topics)
     ? repo.topics.map((t) => '<span class="badge">' + escapeHtml(t) + "</span>").join("")
@@ -549,7 +549,7 @@ async function loadDashboard(user) {
     } catch {
       /* abaikan */
     }
-    setStatus("Menampilkan dashboard @" + username + ".", "ok");
+    setStatus("Menampilkan dasbor @" + username + ".", "ok");
     document.dispatchEvent(
       new CustomEvent("ghdash:loaded", { detail: { user: username, data } })
     );
@@ -599,7 +599,7 @@ async function shareDashboard() {
     try {
       await navigator.share({
         title: "Dasbor GitHub @" + currentUser,
-        text: "Lihat dashboard GitHub @" + currentUser,
+        text: "Lihat dasbor GitHub @" + currentUser,
         url,
       });
       return;
@@ -610,7 +610,7 @@ async function shareDashboard() {
   }
   try {
     await copyText(url);
-    setStatus("Tautan dashboard @" + currentUser + " disalin.", "ok");
+    setStatus("Tautan dasbor @" + currentUser + " disalin.", "ok");
   } catch {
     setStatus("Gagal menyalin tautan: " + url, "error");
   }
@@ -645,7 +645,7 @@ function summaryText() {
 async function copySummary() {
   const text = summaryText();
   if (!text) {
-    setStatus("Belum ada data untuk disalin. Muat dashboard dulu.", "error");
+    setStatus("Belum ada data untuk disalin. Muat dasbor dulu.", "error");
     return;
   }
   try {
@@ -658,7 +658,7 @@ async function copySummary() {
 
 function exportJson() {
   if (!currentData) {
-    setStatus("Belum ada data untuk diekspor. Muat dashboard dulu.", "error");
+    setStatus("Belum ada data untuk diekspor. Muat dasbor dulu.", "error");
     return;
   }
   const blob = new Blob([JSON.stringify(currentData, null, 2)], {
@@ -769,6 +769,27 @@ window.GHDash = {
 };
 
 initAccent();
+
+let deferredInstall = null;
+const installBtn = document.getElementById("install-btn");
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstall = event;
+  if (installBtn) installBtn.hidden = false;
+});
+if (installBtn) {
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    await deferredInstall.userChoice.catch(() => null);
+    deferredInstall = null;
+    installBtn.hidden = true;
+  });
+}
+window.addEventListener("appinstalled", () => {
+  deferredInstall = null;
+  if (installBtn) installBtn.hidden = true;
+});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {

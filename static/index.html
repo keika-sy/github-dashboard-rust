@@ -2,7 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GitHub Dash">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="description" content="Dasbor GitHub berbasis Rust untuk melihat profil, statistik, bahasa, repositori, dan aktivitas terbaru.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
@@ -96,6 +101,10 @@
       <button id="export-btn" type="button" class="btn btn-ghost">
         <i class="fa-solid fa-download" aria-hidden="true"></i>
         <span>Ekspor JSON</span>
+      </button>
+      <button id="install-btn" type="button" class="btn btn-ghost" hidden>
+        <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
+        <span>Install Aplikasi</span>
       </button>
     </div>
 

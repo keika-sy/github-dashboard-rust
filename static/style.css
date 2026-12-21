@@ -2891,3 +2891,191 @@ html[data-accent] .btn-primary {
   white-space: normal;
   min-width: 0;
 }
+
+/* ==========================================================================
+   v0.2.1 audit mobile: perbaikan 11 temuan (21 Des 2026)
+   ========================================================================== */
+
+/* 1. form banding: pembungkus input harus bisa menyusut */
+.compare-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#compare-input {
+  width: 100%;
+  min-width: 0;
+}
+#compare-btn {
+  min-height: 2.75rem;
+}
+
+/* 2. toolbar 320px: kolom boleh menyusut, label boleh wrap */
+@media (max-width: 520px) {
+  .toolbar,
+  #toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #share-btn,
+  #copy-summary-btn,
+  #export-btn,
+  #install-btn {
+    min-width: 0;
+    padding-inline: 0.4rem;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  #install-btn {
+    grid-column: 1 / -1;
+  }
+}
+#install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.7rem;
+  padding: 0.62rem 1.15rem;
+  border: 1px solid var(--stroke);
+  border-radius: var(--pill);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02)),
+    var(--glass-soft);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+#install-btn[hidden] {
+  display: none;
+}
+#install-btn i {
+  color: var(--mint);
+}
+
+/* 3. safe-area untuk mode standalone / notch */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 4. saran pencarian: latar pekat, tidak menutup separuh layar */
+#user-suggestions {
+  max-height: min(19rem, 46dvh);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.01) 45%, rgba(0, 0, 0, 0.10)),
+    rgba(18, 18, 24, 0.97);
+}
+
+/* 6. baris commit modal: meta tidak menyempit/wrap aneh */
+.commit-meta {
+  flex: 0 0 auto;
+  color: var(--text-3);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .commit-item {
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
+  }
+  .commit-meta {
+    flex-basis: 100%;
+    padding-left: 0.1rem;
+  }
+}
+.badge-lang {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+/* 7. target sentuh minimal 44px */
+.pin-btn,
+.detail-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.control-pill #repo-search,
+.control-pill #sort-select,
+#activity-filter {
+  min-height: 2.75rem;
+}
+.brand {
+  min-height: 2.75rem;
+}
+
+/* 9. landscape / layar lebar: pill pencarian tidak kelebaran */
+@media (min-width: 761px) {
+  .top-nav #username-form {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+}
+.hero h1,
+.hero .subtitle,
+.hero p {
+  max-width: 44rem;
+}
+
+/* 10. chip tanggal: angka tabular, spasi normal */
+#generated-at {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+
+/* 11. kartu banding berdampingan di HP, bukan bertumpuk */
+@media (max-width: 520px) {
+  #compare-result {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .compare-card {
+    padding: 0.95rem 0.85rem;
+    min-width: 0;
+  }
+  .compare-card img,
+  .compare-card .avatar {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .compare-card h3 {
+    font-size: 0.98rem;
+    margin-bottom: 0.55rem;
+  }
+  .compare-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.05rem;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.82rem;
+  }
+  .compare-row strong,
+  .compare-row .compare-value {
+    text-align: left;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 520px) {
+  #share-btn span,
+  #copy-summary-btn span,
+  #export-btn span,
+  #install-btn span {
+    white-space: normal;
+    line-height: 1.15;
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  #share-btn i,
+  #copy-summary-btn i,
+  #export-btn i {
+    display: none;
+  }
+  #share-btn,
+  #copy-summary-btn,
+  #export-btn {
+    font-size: 0.78rem;
+    padding-inline: 0.3rem;
+  }
+}

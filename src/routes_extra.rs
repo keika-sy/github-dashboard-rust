@@ -41,6 +41,9 @@ pub fn extra_routes() -> Router<AppState> {
         .route("/manifest.webmanifest", get(manifest))
         .route("/sw.js", get(service_worker))
         .route("/icon.svg", get(icon_svg))
+        .route("/icon-192.png", get(icon_192))
+        .route("/icon-512.png", get(icon_512))
+        .route("/apple-touch-icon.png", get(apple_touch_icon))
 }
 
 async fn contributions(
@@ -64,7 +67,7 @@ async fn search_users(
     let q = q.trim();
     if q.is_empty() {
         return Err(AppError::InvalidInput(
-            "query parameter 'q' is required".to_string(),
+            "Parameter 'q' wajib diisi".to_string(),
         ));
     }
     Ok(Json(state.github.search_users(q).await?))
@@ -80,7 +83,7 @@ async fn repo_detail(
     let name = name.trim();
     if owner.is_empty() || name.is_empty() {
         return Err(AppError::InvalidInput(
-            "query parameters 'owner' and 'name' are required".to_string(),
+            "Parameter 'owner' dan 'name' wajib diisi".to_string(),
         ));
     }
     Ok(Json(state.github.repo_detail(owner, name).await?))
@@ -114,6 +117,25 @@ async fn service_worker() -> impl IntoResponse {
             (header::CACHE_CONTROL, "no-cache"),
         ],
         include_str!("../static/sw.js"),
+    )
+}
+
+async fn icon_192() -> impl IntoResponse {
+    png_response(include_bytes!("../static/icon-192.png"))
+}
+
+async fn icon_512() -> impl IntoResponse {
+    png_response(include_bytes!("../static/icon-512.png"))
+}
+
+async fn apple_touch_icon() -> impl IntoResponse {
+    png_response(include_bytes!("../static/apple-touch-icon.png"))
+}
+
+fn png_response(bytes: &'static [u8]) -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "image/png"), (header::CACHE_CONTROL, "public, max-age=86400")],
+        bytes,
     )
 }
 

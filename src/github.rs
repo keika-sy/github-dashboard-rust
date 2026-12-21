@@ -111,13 +111,13 @@ impl GitHubClient {
         // contain details that should not leak to API consumers).
         match status.as_u16() {
             404 => Err(AppError::NotFound(
-                "GitHub resource not found".to_string(),
+                "Data GitHub tidak ditemukan".to_string(),
             )),
             403 | 429 => Err(AppError::RateLimited(
-                "GitHub API rate limit exceeded".to_string(),
+                "Batas permintaan API GitHub tercapai, coba lagi nanti".to_string(),
             )),
             code => Err(AppError::Upstream(format!(
-                "GitHub API returned status {code}"
+                "API GitHub membalas status {code}"
             ))),
         }
     }
@@ -128,8 +128,8 @@ impl GitHubClient {
 pub fn validate_username(user: &str) -> Result<(), AppError> {
     let invalid = || {
         AppError::InvalidInput(
-            "username must be 1-39 characters of letters, digits, or single hyphens, \
-             and must not start or end with a hyphen"
+            "Nama pengguna harus 1-39 karakter: huruf, angka, atau tanda hubung tunggal, \
+             dan tidak boleh diawali atau diakhiri tanda hubung"
                 .to_string(),
         )
     };

@@ -1,6 +1,7 @@
 // Service worker Dasbor GitHub — PWA shell cache.
-// Naikkan versi cache setiap aset shell berubah.
-const CACHE_NAME = "ghdash-v2";
+// Aset shell: stale-while-revalidate, jadi deploy baru tidak pernah
+// membuat pengguna terjebak JS/CSS lama walau versi cache lupa dinaikkan.
+const CACHE_NAME = "ghdash-v3";
 const SHELL_ASSETS = [
   "/",
   "/style.css",
@@ -8,6 +9,8 @@ const SHELL_ASSETS = [
   "/features.js",
   "/repo-detail.js",
   "/icon.svg",
+  "/icon-192.png",
+  "/icon-512.png",
   "/manifest.webmanifest",
 ];
 
@@ -42,51 +45,41 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // API: network-first agar data selalu segar; cache hanya cadangan offline.
+  // API: network-only, respons data tidak disimpan di cache.
+  // Offline -> JSON error yang sama bentuknya dengan API.
   if (url.pathname.startsWith("/api/")) {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() =>
-          caches.match(request).then(
-            (cached) =>
-              cached ||
-              new Response(
-                JSON.stringify({
-                  error: {
-                    code: "offline",
-                    message: "Tidak ada koneksi dan belum ada data tersimpan.",
-                  },
-                }),
-                {
-                  status: 503,
-                  headers: { "Content-Type": "application/json" },
-                }
-              )
+      fetch(request).catch(
+        () =>
+          new Response(
+            JSON.stringify({
+              error: {
+                code: "offline",
+                message: "Tidak ada koneksi internet. Coba lagi saat online.",
+              },
+            }),
+            {
+              status: 503,
+              headers: { "Content-Type": "application/json" },
+            }
           )
-        )
+      )
     );
     return;
   }
 
-  // Aset shell: cache-first, jaringan sebagai cadangan lalu simpan.
+  // Aset shell: tampilkan cache dulu (cepat/offline), perbarui di latar.
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(request);
+      const network = fetch(request)
+        .then((response) => {
+          if (response.ok) cache.put(request, response.clone());
           return response;
         })
-    )
+        .catch(() => cached);
+      event.waitUntil(network.catch(() => null));
+      return cached || network;
+    })
   );
 });

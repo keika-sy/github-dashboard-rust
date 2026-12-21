@@ -31,6 +31,15 @@ dan tidak ada build step frontend: satu binary, langsung jalan.
 - **Error JSON konsisten** — semua kegagalan API memakai bentuk
   `{"error": {"code": "...", "message": "..."}}`.
 
+### Baru di v0.2.1
+
+Audit mobile (320–844px) dan perbaikan 11 temuan: tombol banding tidak lagi
+kepotong di layar sempit, toolbar rapi di 320px, ikon PWA PNG 192/512 +
+tombol install + safe-area, dropdown saran pekat, semua pesan error bahasa
+Indonesia, target sentuh ≥44px, service worker stale-while-revalidate
+(tidak terjebak aset lama, API tidak di-cache), kartu banding berdampingan
+di ponsel.
+
 ### Baru di v0.2
 
 - **Grafik kontribusi** — heatmap kalender kontribusi setahun terakhir
@@ -116,8 +125,10 @@ pada endpoint yang memakainya.
 | `GET`  | `/features.js`              | Script v0.2: kontribusi, banding user, donut bahasa, filter aktivitas.     |
 | `GET`  | `/repo-detail.js`           | Script v0.2: modal detail repo + saran pencarian user.                     |
 | `GET`  | `/manifest.webmanifest`     | Manifest PWA (`application/manifest+json`).                                |
-| `GET`  | `/sw.js`                    | Service worker PWA (cache shell, network-first untuk `/api/`).             |
-| `GET`  | `/icon.svg`                 | Ikon PWA.                                                                  |
+| `GET`  | `/sw.js`                    | Service worker PWA (shell stale-while-revalidate, `/api/` network-only).   |
+| `GET`  | `/icon.svg`                 | Ikon PWA SVG.                                                              |
+| `GET`  | `/icon-192.png`, `/icon-512.png` | Ikon PWA PNG untuk installability.                                    |
+| `GET`  | `/apple-touch-icon.png`     | Ikon home screen iOS.                                                      |
 | `GET`  | `/api/health`               | Status layanan: `{"status":"ok","service":"github-dashboard-rust","version":"..."}`. |
 | `GET`  | `/api/dashboard?user=<nama>`| Payload gabungan: `profile`, `stats`, `repos`, `activity`, `generated_at`. Cache-first. |
 | `GET`  | `/api/profile?user=<nama>`  | Profil publik pengguna GitHub.                                            |
