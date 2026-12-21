@@ -1,0 +1,7 @@
+/target
+.env
+*.log
+.DS_Store
+
+# local swarm working notes
+SWARM.md

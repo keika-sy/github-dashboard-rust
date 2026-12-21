@@ -1,0 +1,21 @@
+# Version control
+.git
+.gitignore
+
+# Rust build artifacts
+/target
+
+# Local environment / secrets (never bake into the image)
+.env
+.env.*
+!.env.example
+
+# Editor / OS noise
+.vscode
+.idea
+.DS_Store
+
+# Docs and tests are not needed to build the binary
+README.md
+SWARM.md
+/tests

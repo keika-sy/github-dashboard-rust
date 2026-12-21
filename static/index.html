@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dasbor GitHub berbasis Rust untuk melihat profil, statistik, bahasa, repositori, dan aktivitas terbaru.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>Dasbor GitHub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Lewati ke konten utama</a>
+
+  <header class="site-header">
+    <nav class="top-nav" aria-label="Navigasi utama">
+      <a class="brand" href="/" aria-label="Dasbor GitHub — beranda">
+        <i class="fa-brands fa-github" aria-hidden="true"></i>
+        <span>Dasbor GitHub</span>
+      </a>
+
+      <form id="username-form" class="search-pill" role="search" autocomplete="off">
+        <label class="visually-hidden" for="username-input">Nama pengguna GitHub</label>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input
+          id="username-input"
+          name="username"
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          maxlength="39"
+          placeholder="Nama pengguna GitHub"
+          aria-describedby="status">
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <span>Tampilkan</span>
+        </button>
+      </form>
+
+      <button id="refresh-btn" type="button" class="btn btn-ghost" aria-label="Muat ulang data">
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+        <span>Muat Ulang</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="konten-utama" class="container">
+    <div class="page-head">
+      <div>
+        <h1>Dasbor GitHub</h1>
+        <p class="page-subtitle">Profil, statistik, bahasa, repositori, dan aktivitas terbaru dalam satu tampilan.</p>
+      </div>
+      <p class="generated-wrap">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        <span>Diperbarui: <span id="generated-at">—</span></span>
+      </p>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite">Memuat data…</p>
+
+    <noscript>
+      <div class="error-state" role="alert">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        <p>Dasbor ini membutuhkan JavaScript untuk memuat data GitHub. Aktifkan JavaScript di peramban Anda, lalu muat ulang halaman ini.</p>
+      </div>
+    </noscript>
+
+    <section class="panel" aria-labelledby="judul-profil">
+      <h2 id="judul-profil" class="section-title">
+        <i class="fa-solid fa-user" aria-hidden="true"></i>
+        <span>Profil</span>
+      </h2>
+      <div id="profile-card" class="profile-card" aria-busy="true">
+        <div class="profile-head">
+          <div class="skeleton skeleton-avatar" aria-hidden="true"></div>
+          <div class="profile-meta">
+            <div class="skeleton skeleton-line skeleton-line-title" aria-hidden="true"></div>
+            <div class="skeleton skeleton-line" aria-hidden="true"></div>
+            <div class="skeleton skeleton-line skeleton-line-short" aria-hidden="true"></div>
+          </div>
+        </div>
+        <span class="visually-hidden">Memuat profil…</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="judul-statistik">
+      <h2 id="judul-statistik" class="section-title">
+        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
+        <span>Statistik</span>
+      </h2>
+      <div id="stats-grid" class="stats-grid" aria-busy="true">
+        <div class="stat-card skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+        <div class="stat-card skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+        <div class="stat-card skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+        <div class="stat-card skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+        <span class="visually-hidden">Memuat statistik…</span>
+      </div>
+    </section>
+
+    <div class="two-column">
+      <section class="panel" aria-labelledby="judul-bahasa">
+        <h2 id="judul-bahasa" class="section-title">
+          <i class="fa-solid fa-code" aria-hidden="true"></i>
+          <span>Bahasa Pemrograman</span>
+        </h2>
+        <div id="language-list" class="language-list" aria-busy="true">
+          <div class="language-row" aria-hidden="true">
+            <div class="skeleton skeleton-line"></div>
+            <div class="language-bar"><div class="skeleton skeleton-bar"></div></div>
+          </div>
+          <div class="language-row" aria-hidden="true">
+            <div class="skeleton skeleton-line skeleton-line-short"></div>
+            <div class="language-bar"><div class="skeleton skeleton-bar"></div></div>
+          </div>
+          <div class="language-row" aria-hidden="true">
+            <div class="skeleton skeleton-line"></div>
+            <div class="language-bar"><div class="skeleton skeleton-bar"></div></div>
+          </div>
+          <span class="visually-hidden">Memuat daftar bahasa…</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="judul-aktivitas">
+        <h2 id="judul-aktivitas" class="section-title">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          <span>Aktivitas Terbaru</span>
+        </h2>
+        <div id="activity-list" class="activity-list" aria-busy="true">
+          <div class="activity-item" aria-hidden="true">
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line skeleton-line-short"></div>
+          </div>
+          <div class="activity-item" aria-hidden="true">
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line skeleton-line-short"></div>
+          </div>
+          <div class="activity-item" aria-hidden="true">
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line skeleton-line-short"></div>
+          </div>
+          <span class="visually-hidden">Memuat aktivitas terbaru…</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="judul-repositori">
+      <div class="section-head">
+        <h2 id="judul-repositori" class="section-title">
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+          <span>Repositori</span>
+        </h2>
+
+        <div class="repo-controls">
+          <div class="control-pill">
+            <label class="visually-hidden" for="repo-search">Cari repositori</label>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input
+              id="repo-search"
+              name="repo-search"
+              type="search"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Cari repositori…">
+          </div>
+
+          <div class="control-pill">
+            <label class="visually-hidden" for="sort-select">Urutkan repositori</label>
+            <i class="fa-solid fa-arrow-down-wide-narrow" aria-hidden="true"></i>
+            <select id="sort-select" name="sort">
+              <option value="updated" selected>Terbaru diperbarui</option>
+              <option value="stars">Bintang terbanyak</option>
+              <option value="forks">Fork terbanyak</option>
+              <option value="name">Nama (A–Z)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="repo-list" class="repo-list" aria-busy="true">
+        <article class="repo-card" aria-hidden="true">
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+        </article>
+        <article class="repo-card" aria-hidden="true">
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+        </article>
+        <article class="repo-card" aria-hidden="true">
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+        </article>
+        <article class="repo-card" aria-hidden="true">
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+        </article>
+        <span class="visually-hidden">Memuat daftar repositori…</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      <i class="fa-brands fa-github" aria-hidden="true"></i>
+      <span>Data dari GitHub API &middot; Dibangun dengan Rust</span>
+    </p>
+  </footer>
+</body>
+</html>
