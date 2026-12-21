@@ -224,6 +224,13 @@
     "#6ee7b7", "#60a5fa", "#a78bfa", "#f472b6", "#fbbf24", "#34d399",
   ];
   const DONUT_OTHER_COLOR = "#94a3b8";
+  const GITHUB_LANG_COLORS = {
+    JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26",
+    CSS: "#663399", Python: "#3572A5", Java: "#b07219", Shell: "#89e051",
+    Rust: "#dea584", Go: "#00ADD8", PHP: "#4F5D95", "C++": "#f34b7d",
+    C: "#555555", "C#": "#178600", Ruby: "#701516", Swift: "#F05138",
+    Kotlin: "#A97BFF", Dart: "#00B4AB", Vue: "#41b883", Lua: "#000080",
+  };
 
   function renderDonut(stats) {
     const donutEl = el("language-donut");
@@ -252,7 +259,7 @@
       language: String(l.language || "-"),
       repos: Number(l.repos) || 0,
       stars: Number(l.stars) || 0,
-      color: DONUT_COLORS[i % DONUT_COLORS.length],
+      color: GITHUB_LANG_COLORS[String(l.language || "")] || DONUT_COLORS[i % DONUT_COLORS.length],
     }));
     const rest = languages.slice(6);
     if (rest.length) {
@@ -498,7 +505,7 @@
       { key: "forks", icon: "fa-solid fa-code-fork", label: "Total Fork", value: Number(s.total_forks) || 0 },
       { key: "followers", icon: "fa-solid fa-users", label: "Pengikut", value: Number(p.followers) || 0 },
       { key: "following", icon: "fa-solid fa-user-plus", label: "Mengikuti", value: Number(p.following) || 0 },
-      { key: "issues", icon: "fa-solid fa-circle-dot", label: "Issue Terbuka", value: Number(s.total_open_issues) || 0 },
+      { key: "issues", icon: "fa-solid fa-circle-dot", label: "Issue Terbuka", value: Number(s.total_open_issues) || 0, lowerBetter: true },
     ];
   }
 
@@ -508,7 +515,7 @@
     const rows = metrics
       .map((m, i) => {
         const rival = opponentMetrics[i] ? opponentMetrics[i].value : 0;
-        const winner = m.value > rival;
+        const winner = m.lowerBetter ? m.value < rival : m.value > rival;
         return (
           '<div class="compare-row' + (winner ? " is-winner" : "") + '">' +
           '<span><i class="' + m.icon + '" aria-hidden="true"></i> ' +

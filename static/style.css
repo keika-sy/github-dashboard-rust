@@ -3497,3 +3497,38 @@ body {
     transform: none;
   }
 }
+
+/* v0.3.1: status inline hanya untuk loading; konfirmasi = toast */
+.status[data-state="ok"],
+.status[data-state="error"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+#share-btn:disabled,
+#copy-summary-btn:disabled,
+#export-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+/* ikon jam timeline tidak menimpa garis pembatas */
+.activity-item p {
+  margin: 0.1rem 0;
+  line-height: 1.45;
+}
+.activity-item p .fa-clock {
+  margin-right: 0.3rem;
+  color: var(--text-3);
+}
+.repo-detail-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

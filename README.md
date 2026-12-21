@@ -31,6 +31,16 @@ dan tidak ada build step frontend: satu binary, langsung jalan.
 - **Error JSON konsisten** — semua kegagalan API memakai bentuk
   `{"error": {"code": "...", "message": "..."}}`.
 
+### Baru di v0.3.1
+
+Perbaikan 7 temuan QA browser: aktivitas urut kronologis (API events GitHub
+tidak menjamin urutan), label "Push terakhir" konsisten kartu/modal, pesan
+tidak dobel (status inline hanya untuk loading, konfirmasi via toast),
+toolbar nonaktif + statistik empty-state saat user error, statistik modal
+berjarak, warna bahasa resmi GitHub di donut + modal, persen bahasa kecil
+tampil "<0,1%", trofi banding issue terbuka untuk yang lebih sedikit,
+saran pencarian memin user saat ini, chip "Data per" untuk waktu cache.
+
 ### Baru di v0.3
 
 Dialog + toast: dropdown native (warna aksen, urutan repo, filter aktivitas)

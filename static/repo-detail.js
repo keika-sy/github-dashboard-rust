@@ -8,6 +8,16 @@
     "#6ee7b7", "#60a5fa", "#a78bfa", "#f472b6",
     "#fbbf24", "#34d399", "#f87171", "#94a3b8"
   ];
+  var GITHUB_LANG_COLORS = {
+    JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26",
+    CSS: "#663399", Python: "#3572A5", Java: "#b07219", Shell: "#89e051",
+    Rust: "#dea584", Go: "#00ADD8", PHP: "#4F5D95", "C++": "#f34b7d",
+    C: "#555555", "C#": "#178600", Ruby: "#701516", Swift: "#F05138",
+    Kotlin: "#A97BFF", Dart: "#00B4AB", Vue: "#41b883", Lua: "#000080"
+  };
+  function langColor(name, i) {
+    return GITHUB_LANG_COLORS[name] || LANG_COLORS[i % LANG_COLORS.length];
+  }
 
   function dash() {
     return window.GHDash || null;
@@ -154,13 +164,13 @@
       var segments = languages.map(function (lang, i) {
         var pct = Math.max(0, Math.min(100, Number(lang.percent) || 0));
         return '<span class="repo-detail-lang-segment" style="width:' + pct +
-          "%;background:" + LANG_COLORS[i % LANG_COLORS.length] +
+          "%;background:" + langColor(lang.language, i) +
           '" title="' + escapeHtml(lang.language) + " " + pct + '%"></span>';
       }).join("");
       var legend = languages.map(function (lang, i) {
         return '<li class="repo-detail-lang-item">' +
           '<span class="repo-detail-lang-dot" style="background:' +
-          LANG_COLORS[i % LANG_COLORS.length] + '"></span>' +
+          langColor(lang.language, i) + '"></span>' +
           escapeHtml(lang.language) +
           ' <span class="repo-detail-lang-pct">' +
           fmtPercent(lang.percent) + "</span></li>";
@@ -227,7 +237,7 @@
       (badges ? '<p class="repo-detail-badges">' + badges + "</p>" : "") +
       (repo.description
         ? '<p class="repo-detail-desc">' + escapeHtml(repo.description) + "</p>" : "") +
-      '<p class="repo-detail-muted">Diperbarui ' + escapeHtml(fmtRelative(repo.updated_at)) +
+      '<p class="repo-detail-muted">Push terakhir ' + escapeHtml(fmtRelative(repo.pushed_at || repo.updated_at)) +
       (repo.default_branch
         ? ' · cabang <code>' + escapeHtml(repo.default_branch) + "</code>" : "") +
       "</p></div>" +
@@ -240,8 +250,8 @@
 
     function stat(icon, value, label) {
       return '<div class="repo-detail-stat">' +
-        '<i class="fa-solid ' + icon + '" aria-hidden="true"></i>' +
-        '<span class="repo-detail-stat-value">' + fmtNumber(value) + "</span>" +
+        '<i class="fa-solid ' + icon + '" aria-hidden="true"></i> ' +
+        '<span class="repo-detail-stat-value">' + fmtNumber(value) + "</span> " +
         '<span class="repo-detail-stat-label">' + escapeHtml(label) + "</span></div>";
     }
   }
@@ -406,7 +416,22 @@
       })
       .then(function (data) {
         if (seq !== searchSeq) return;
-        renderSuggestions(Array.isArray(data.items) ? data.items : []);
+        var items = Array.isArray(data.items) ? data.items.slice() : [];
+        var d = dash();
+        var current = d && typeof d.getUser === "function" ? d.getUser() : "";
+        if (
+          current &&
+          current.toLowerCase().indexOf(query.toLowerCase()) === 0 &&
+          !items.some(function (item) {
+            return String(item.login).toLowerCase() === current.toLowerCase();
+          })
+        ) {
+          items.unshift({
+            login: current,
+            avatar_url: "https://github.com/" + encodeURIComponent(current) + ".png?size=64",
+          });
+        }
+        renderSuggestions(items.slice(0, 8));
       })
       .catch(function () {
         if (seq === searchSeq) hideSuggestions();

@@ -212,12 +212,19 @@ function emptyState(icon, message) {
   );
 }
 
+function setToolbarEnabled(enabled) {
+  for (const btn of [els.shareBtn, els.copySummaryBtn, els.exportBtn]) {
+    if (btn) btn.disabled = !enabled;
+  }
+}
+
 function renderError(message) {
   const html =
     '<div class="error-state"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>' +
     "<p>" + escapeHtml(message) + "</p></div>";
   if (els.profileCard) els.profileCard.innerHTML = html;
-  if (els.statsGrid) els.statsGrid.innerHTML = "";
+  if (els.statsGrid) els.statsGrid.innerHTML = emptyState("fa-solid fa-chart-simple", "Tidak ada data statistik.");
+  setToolbarEnabled(false);
   if (els.languageList) els.languageList.innerHTML = emptyState("fa-solid fa-code", "Tidak ada data bahasa.");
   if (els.repoList) els.repoList.innerHTML = emptyState("fa-solid fa-folder-open", "Tidak ada repositori untuk ditampilkan.");
   if (els.activityList) els.activityList.innerHTML = emptyState("fa-solid fa-bolt", "Tidak ada aktivitas untuk ditampilkan.");
@@ -395,7 +402,7 @@ function repoCard(repo) {
   meta.push('<span><i class="fa-solid fa-code-fork" aria-hidden="true"></i> ' + escapeHtml(fmtNumber(repo.forks_count)) + "</span>");
   meta.push('<span><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> ' + escapeHtml(fmtNumber(repo.open_issues_count)) + "</span>");
   meta.push(
-    '<span><i class="fa-solid fa-clock" aria-hidden="true"></i> Diperbarui ' +
+    '<span><i class="fa-solid fa-clock" aria-hidden="true"></i> Push terakhir ' +
       escapeHtml(fmtRelative(repo.pushed_at || repo.updated_at)) + "</span>"
   );
 
@@ -539,6 +546,7 @@ async function loadDashboard(user) {
     if (!data || typeof data !== "object") throw new Error("Respons server tidak valid.");
 
     currentData = data;
+    setToolbarEnabled(true);
     allRepos = Array.isArray(data.repos) ? data.repos : [];
     renderProfile(data.profile);
     renderStats(data.profile, data.stats);

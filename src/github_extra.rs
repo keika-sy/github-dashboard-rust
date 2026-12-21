@@ -89,7 +89,7 @@ impl GitHubClient {
             .filter_map(|(language, bytes)| {
                 let bytes = bytes.as_u64()?;
                 let percent = if total > 0 {
-                    ((bytes as f64 * 1000.0) / total as f64).round() / 10.0
+                    ((bytes as f64 * 10000.0) / total as f64).round() / 100.0
                 } else {
                     0.0
                 };

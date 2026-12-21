@@ -67,7 +67,9 @@ impl GitHubClient {
             "{}/users/{user}/events/public?per_page=30",
             self.base_url
         );
-        self.get_json(&url).await
+        let mut events: Vec<Activity> = self.get_json(&url).await?;
+        sort_activity_desc(&mut events);
+        Ok(events)
     }
 
     fn headers(&self) -> Result<HeaderMap, AppError> {
@@ -158,9 +160,34 @@ pub fn validate_username(user: &str) -> Result<(), AppError> {
     Ok(())
 }
 
+/// Urutkan aktivitas terbaru dulu. API events GitHub tidak menjamin urutan.
+pub fn sort_activity_desc(events: &mut [Activity]) {
+    events.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+}
+
 #[cfg(test)]
 mod tests {
-    use super::validate_username;
+    use super::{sort_activity_desc, validate_username};
+    use crate::models::{Activity, ActivityRepo};
+
+    #[test]
+    fn sorts_activity_newest_first() {
+        let mk = |id: &str, at: &str| Activity {
+            id: id.to_string(),
+            event_type: "PushEvent".to_string(),
+            created_at: at.to_string(),
+            repo: ActivityRepo { id: 1, name: "a/b".to_string(), url: String::new() },
+            payload: None,
+        };
+        let mut events = vec![
+            mk("1", "2026-12-19T10:06:03Z"),
+            mk("2", "2026-12-19T10:45:44Z"),
+            mk("3", "2026-12-18T09:00:00Z"),
+        ];
+        sort_activity_desc(&mut events);
+        let ids: Vec<&str> = events.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(ids, ["2", "1", "3"]);
+    }
 
     #[test]
     fn accepts_valid_usernames() {
