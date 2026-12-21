@@ -166,11 +166,21 @@ function eventIcon(type) {
 
 /* ---------- status / state ---------- */
 
-function setStatus(message, kind) {
-  if (!els.status) return;
-  els.status.textContent = message || "";
-  els.status.dataset.state = kind || "";
-  els.status.setAttribute("role", kind === "error" ? "alert" : "status");
+function setStatus(message, kind, opts) {
+  if (els.status) {
+    els.status.textContent = message || "";
+    els.status.dataset.state = kind || "";
+    els.status.setAttribute("role", kind === "error" ? "alert" : "status");
+  }
+  // Konfirmasi aksi tampil sebagai toast; status line tetap untuk aria.
+  if (message && kind !== "loading" && !(opts && opts.silent) && window.GHToast) {
+    window.GHToast.show({
+      type: kind === "error" ? "error" : "success",
+      message,
+      action: opts && opts.action ? opts.action : undefined,
+      duration: opts && opts.duration ? opts.duration : undefined,
+    });
+  }
 }
 
 function setLoading(isLoading) {
@@ -351,7 +361,11 @@ function togglePinned(fullName) {
   renderPinned();
   setStatus(
     idx >= 0 ? "Pin " + fullName + " dilepas." : fullName + " disematkan di panel pin.",
-    "ok"
+    "ok",
+    {
+      duration: 5200,
+      action: { label: "Urungkan", onClick: () => togglePinned(fullName) },
+    }
   );
 }
 
@@ -789,6 +803,9 @@ if (installBtn) {
 window.addEventListener("appinstalled", () => {
   deferredInstall = null;
   if (installBtn) installBtn.hidden = true;
+  if (window.GHToast) {
+    window.GHToast.success("Dasbor GitHub terpasang di layar utama.");
+  }
 });
 
 if ("serviceWorker" in navigator) {

@@ -214,14 +214,15 @@ fn manifest_is_valid_installable_pwa() {
 #[test]
 fn service_worker_caches_shell_and_bypasses_api() {
     assert!(
-        SERVICE_WORKER.contains("ghdash-v3"),
-        "sw.js must use the ghdash-v3 cache version"
+        SERVICE_WORKER.contains("ghdash-v4"),
+        "sw.js must use the ghdash-v4 cache version"
     );
     for asset in [
         "/style.css",
         "/app.js",
         "/features.js",
         "/repo-detail.js",
+        "/dialog-toast.js",
         "/icon.svg",
         "/manifest.webmanifest",
     ] {

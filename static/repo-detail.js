@@ -65,21 +65,62 @@
   var lastFocused = null;
   var modalSeq = 0;
 
+  var modalCard = modal ? modal.querySelector(".repo-modal-card") : null;
+  if (modalCard && !modalCard.querySelector(".repo-modal-handle")) {
+    var handle = document.createElement("span");
+    handle.className = "repo-modal-handle sheet-handle";
+    handle.setAttribute("aria-hidden", "true");
+    modalCard.insertBefore(handle, modalCard.firstChild);
+  }
+  if (modalCard && typeof window.GHSheetSwipe === "function") {
+    window.GHSheetSwipe(modalCard, function () { closeModal(); });
+  }
+
   function openModal() {
     if (!modal) return;
     lastFocused = document.activeElement;
     modal.hidden = false;
     document.body.style.overflow = "hidden";
-    if (modalClose) modalClose.focus();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        modal.classList.add("is-open");
+        if (modalClose) modalClose.focus();
+      });
+    });
   }
 
   function closeModal() {
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    document.body.style.overflow = "";
+    if (!modal || modal.hidden || modal.classList.contains("is-closing")) return;
     modalSeq += 1;
-    if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+    modal.classList.remove("is-open");
+    modal.classList.add("is-closing");
+    var finish = function () {
+      modal.hidden = true;
+      modal.classList.remove("is-closing");
+      document.body.style.overflow = "";
+      if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+    else window.setTimeout(finish, 200);
   }
+
+  /* Jebakan fokus Tab di dalam dialog detail. */
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Tab" || !modal || modal.hidden) return;
+    var focusables = Array.prototype.slice.call(
+      modal.querySelectorAll("button, a[href], input, select, [tabindex]")
+    ).filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 
   function badge(label, icon, cls) {
     return '<span class="badge' + (cls ? " " + cls : "") + '"><i class="fa-solid ' + icon +

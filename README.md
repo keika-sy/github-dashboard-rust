@@ -31,6 +31,17 @@ dan tidak ada build step frontend: satu binary, langsung jalan.
 - **Error JSON konsisten** — semua kegagalan API memakai bentuk
   `{"error": {"code": "...", "message": "..."}}`.
 
+### Baru di v0.3
+
+Dialog + toast: dropdown native (warna aksen, urutan repo, filter aktivitas)
+diganti dialog bottom-sheet bertema Dark Liquid Glass di ponsel dan dialog
+tengah di desktop — pilihan aktif bercentang, bisa ditutup via geser ke
+bawah, tap luar, tombol ✕, atau Esc, navigasi panah keyboard. Toast
+konfirmasi melayang untuk pin (dengan tombol Urungkan), salin, bagikan,
+ekspor, banding, install, dan perubahan koneksi — bisa digeser untuk
+membuang, jeda saat disentuh, dengan bar progres. Dialog detail repo jadi
+bottom-sheet di ponsel dengan handle geser dan jebakan fokus.
+
 ### Baru di v0.2.1
 
 Audit mobile (320–844px) dan perbaikan 11 temuan: tombol banding tidak lagi
@@ -124,6 +135,7 @@ pada endpoint yang memakainya.
 | `GET`  | `/app.js`                   | Script frontend dashboard.                                                 |
 | `GET`  | `/features.js`              | Script v0.2: kontribusi, banding user, donut bahasa, filter aktivitas.     |
 | `GET`  | `/repo-detail.js`           | Script v0.2: modal detail repo + saran pencarian user.                     |
+| `GET`  | `/dialog-toast.js`          | Script v0.3: dialog bottom-sheet pengganti dropdown + toast.               |
 | `GET`  | `/manifest.webmanifest`     | Manifest PWA (`application/manifest+json`).                                |
 | `GET`  | `/sw.js`                    | Service worker PWA (shell stale-while-revalidate, `/api/` network-only).   |
 | `GET`  | `/icon.svg`                 | Ikon PWA SVG.                                                              |

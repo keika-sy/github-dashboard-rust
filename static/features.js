@@ -597,6 +597,9 @@
       resultEl.innerHTML =
         compareCardHtml(currentData, compareMetrics(opponentData)) +
         compareCardHtml(opponentData, compareMetrics(currentData));
+      if (window.GHToast) {
+        window.GHToast.success("Perbandingan dengan @" + opponent + " siap.");
+      }
     } catch (err) {
       if (seq !== compareSeq) return;
       resultEl.innerHTML =
@@ -604,6 +607,11 @@
         "<p>" +
         escapeHtml(err && err.message ? err.message : "Gagal memuat data lawan.") +
         "</p></div>";
+      if (window.GHToast) {
+        window.GHToast.error(
+          err && err.message ? err.message : "Gagal memuat data lawan."
+        );
+      }
     } finally {
       if (seq === compareSeq) {
         resultEl.setAttribute("aria-busy", "false");
