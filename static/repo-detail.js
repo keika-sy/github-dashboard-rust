@@ -168,12 +168,14 @@
           '" title="' + escapeHtml(lang.language) + " " + pct + '%"></span>';
       }).join("");
       var legend = languages.map(function (lang, i) {
+        var pct = Math.max(0, Math.min(100, Number(lang.percent) || 0));
+        var color = langColor(lang.language, i);
         return '<li class="repo-detail-lang-item">' +
-          '<span class="repo-detail-lang-dot" style="background:' +
-          langColor(lang.language, i) + '"></span>' +
-          escapeHtml(lang.language) +
-          ' <span class="repo-detail-lang-pct">' +
-          fmtPercent(lang.percent) + "</span></li>";
+          '<span class="repo-detail-lang-dot" style="background:' + color + '"></span>' +
+          '<span class="repo-detail-lang-name">' + escapeHtml(lang.language) + "</span>" +
+          '<span class="repo-detail-lang-track"><span class="repo-detail-lang-fill" style="width:' +
+          pct + "%;background:" + color + '"></span></span>' +
+          '<span class="repo-detail-lang-pct">' + fmtPercent(lang.percent) + "</span></li>";
       }).join("");
       langHtml =
         '<section class="repo-detail-section"><h3><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Bahasa</h3>' +

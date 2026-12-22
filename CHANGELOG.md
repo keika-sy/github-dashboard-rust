@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.3
+
+Legenda bahasa di modal repo: titik warna, bar mini per bahasa, dan
+persen rata kanan.
+
 ## v0.5.2
 
 Navbar mobile: nama brand tampil lagi + chip versi dari health API.
