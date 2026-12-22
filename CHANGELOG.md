@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.2
+
+Navbar mobile: nama brand tampil lagi + chip versi dari health API.
+
 ## v0.5.1
 
 Lapisan animasi (subagent): entrance stagger panel/kartu, hover lift

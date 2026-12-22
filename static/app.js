@@ -831,6 +831,18 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+/* Chip versi di navbar: dibaca dari health API biar tidak basi. */
+fetch("/api/health")
+  .then((res) => res.json())
+  .then((data) => {
+    const chip = document.getElementById("version-chip");
+    if (chip && data && data.version) {
+      chip.textContent = "v" + data.version;
+      chip.hidden = false;
+    }
+  })
+  .catch(() => { /* chip versi opsional */ });
+
 const startUser = initialUser();
 if (els.input) els.input.value = startUser;
 loadDashboard(startUser);
