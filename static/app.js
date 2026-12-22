@@ -420,13 +420,15 @@ function repoCard(repo) {
 
   return (
     '<article class="repo-card">' +
-      '<button type="button" class="pin-btn' + (pinned ? " is-pinned" : "") +
-        '" data-pin="' + escapeHtml(fullName) + '" aria-pressed="' + String(pinned) +
-        '" aria-label="' + escapeHtml((pinned ? "Lepas pin " : "Sematkan ") + fullName) +
-        '" title="' + escapeHtml(pinned ? "Lepas pin" : "Sematkan repo") + '">' +
-        '<i class="fa-solid fa-thumbtack" aria-hidden="true"></i></button>' +
-      '<h3><a href="' + safeUrl(repo.html_url) + '" target="_blank" rel="noopener noreferrer">' +
-        '<i class="fa-solid fa-book-open" aria-hidden="true"></i> ' + escapeHtml(repo.name || "-") + "</a></h3>" +
+      '<div class="repo-card-head">' +
+        '<h3><a href="' + safeUrl(repo.html_url) + '" target="_blank" rel="noopener noreferrer">' +
+          '<i class="fa-solid fa-book-open" aria-hidden="true"></i> ' + escapeHtml(repo.name || "-") + "</a></h3>" +
+        '<button type="button" class="pin-btn' + (pinned ? " is-pinned" : "") +
+          '" data-pin="' + escapeHtml(fullName) + '" aria-pressed="' + String(pinned) +
+          '" aria-label="' + escapeHtml((pinned ? "Lepas pin " : "Sematkan ") + fullName) +
+          '" title="' + escapeHtml(pinned ? "Lepas pin" : "Sematkan repo") + '">' +
+          '<i class="fa-solid fa-thumbtack" aria-hidden="true"></i></button>' +
+      "</div>" +
       (repo.description ? "<p>" + escapeHtml(repo.description) + "</p>" : "<p>Tidak ada deskripsi.</p>") +
       (badges.length || topics ? '<div class="repo-meta">' + badges.join("") + topics + "</div>" : "") +
       '<div class="repo-meta">' + meta.join("") + "</div>" +

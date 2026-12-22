@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.4
+
+Kartu repo: judul dan tombol pin sejajar satu baris.
+
 ## v0.5.3
 
 Legenda bahasa di modal repo: titik warna, bar mini per bahasa, dan

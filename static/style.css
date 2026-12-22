@@ -3742,3 +3742,19 @@ body {
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
+
+/* v0.5.4: judul kartu repo sejajar tombol pin */
+.repo-card-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.repo-card-head h3 {
+  min-width: 0;
+}
+.repo-card-head .pin-btn {
+  flex: 0 0 auto;
+  align-self: center;
+}
