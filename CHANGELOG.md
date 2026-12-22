@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.4
+
+Konsistensi mobile dari screenshot HP: tombol toolbar sama tinggi,
+profil di tengah, chip tanggal rapat, kolom aksen setinggi tombol
+refresh.
+
 ## v0.3.3
 
 Footer "Make by KeiAgent and Keya", legenda donut tidak patah baris

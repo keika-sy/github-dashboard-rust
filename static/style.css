@@ -3552,3 +3552,43 @@ body {
     gap: 0.4rem;
   }
 }
+
+/* v0.3.4: konsistensi mobile (screenshot HP Keika 22 Des) */
+#generated-at {
+  font-family: inherit;
+}
+@media (max-width: 760px) {
+  /* kolom aksen setinggi tombol refresh */
+  .top-nav .accent-control {
+    height: 2.9rem;
+    padding-block: 0;
+  }
+  .accent-control .picker-btn {
+    min-height: 2.9rem;
+    padding-block: 0;
+  }
+  /* toolbar tiga tombol sama tinggi */
+  .toolbar,
+  #toolbar {
+    align-items: stretch;
+  }
+  #share-btn,
+  #copy-summary-btn,
+  #export-btn {
+    height: 100%;
+    min-height: 3.4rem;
+    line-height: 1.15;
+  }
+  /* profil di tengah, bukan menumpuk di kiri */
+  .profile-head {
+    align-items: center;
+    text-align: center;
+  }
+  .profile-head .profile-bio,
+  .profile-head p {
+    margin-inline: auto;
+  }
+  .profile-meta {
+    justify-content: center;
+  }
+}
