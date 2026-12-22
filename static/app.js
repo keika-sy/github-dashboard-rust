@@ -62,7 +62,7 @@ function safeUrl(value) {
   }
 }
 
-const numberFmt = new Intl.NumberFormat("id-ID");
+const numberFmt = new Intl.NumberFormat((window.GHLang === "en" ? "en-US" : "id-ID"));
 
 function fmtNumber(value) {
   const n = Number(value);
@@ -84,7 +84,7 @@ function parseDate(value) {
 function fmtDate(value) {
   const d = parseDate(value);
   if (!d) return "-";
-  return d.toLocaleDateString("id-ID", {
+  return d.toLocaleDateString((window.GHLang === "en" ? "en-US" : "id-ID"), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -92,7 +92,7 @@ function fmtDate(value) {
 }
 
 function fmtDateTime(date) {
-  return date.toLocaleString("id-ID", {
+  return date.toLocaleString((window.GHLang === "en" ? "en-US" : "id-ID"), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -462,7 +462,7 @@ function visibleRepos() {
   filtered.sort((a, b) => {
     if (sort === "stars") return (Number(b.stargazers_count) || 0) - (Number(a.stargazers_count) || 0);
     if (sort === "forks") return (Number(b.forks_count) || 0) - (Number(a.forks_count) || 0);
-    if (sort === "name") return String(a.name || "").localeCompare(String(b.name || ""), "id-ID");
+    if (sort === "name") return String(a.name || "").localeCompare(String(b.name || ""), (window.GHLang === "en" ? "en-US" : "id-ID"));
     return byDate(b) - byDate(a); // updated (default)
   });
 

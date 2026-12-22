@@ -29,7 +29,7 @@
     return escapeHtml(raw);
   }
 
-  const numberFmt = new Intl.NumberFormat("id-ID");
+  const numberFmt = new Intl.NumberFormat((window.GHLang === "en" ? "en-US" : "id-ID"));
 
   function fmtNumber(value) {
     if (typeof gh().fmtNumber === "function") return gh().fmtNumber(value);

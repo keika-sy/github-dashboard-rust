@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.0
+
+Bahasa Inggris: pemilih bahasa Indonesia/English di nav, tersimpan di
+browser. Deploy Vercel untuk frontend statis dengan rewrite API ke
+backend Rust. Repo dibuat publik.
+
 ## v0.3.4
 
 Konsistensi mobile dari screenshot HP: tombol toolbar sama tinggi,

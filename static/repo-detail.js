@@ -47,7 +47,7 @@
   function fmtNumber(value) {
     var d = dash();
     if (d && typeof d.fmtNumber === "function") return d.fmtNumber(value);
-    return new Intl.NumberFormat("id-ID").format(Number(value) || 0);
+    return new Intl.NumberFormat((window.GHLang === "en" ? "en-US" : "id-ID")).format(Number(value) || 0);
   }
 
   function fmtDate(value) {
@@ -56,7 +56,7 @@
     if (!value) return "-";
     var date = new Date(value);
     if (isNaN(date.getTime())) return String(value);
-    return date.toLocaleDateString("id-ID", {
+    return date.toLocaleDateString((window.GHLang === "en" ? "en-US" : "id-ID"), {
       day: "numeric", month: "short", year: "numeric"
     });
   }
@@ -259,7 +259,7 @@
   function fmtPercent(value) {
     var pct = Number(value) || 0;
     if (pct > 0 && pct < 0.1) return "<0,1%";
-    return pct.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%";
+    return pct.toLocaleString((window.GHLang === "en" ? "en-US" : "id-ID"), { maximumFractionDigits: 1 }) + "%";
   }
 
   function loadRepoDetail(owner, name) {

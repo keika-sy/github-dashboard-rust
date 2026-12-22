@@ -448,6 +448,9 @@
       title: "Urutkan repositori",
       toastLabel: "Urutan repo",
     });
+    enhanceSelect("lang-select", {
+      title: "Bahasa",
+    });
     enhanceSelect("activity-filter", {
       title: "Saring aktivitas",
       toastLabel: "Filter aktivitas",

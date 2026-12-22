@@ -39,6 +39,7 @@ pub fn extra_routes() -> Router<AppState> {
         .route("/features.js", get(features_js))
         .route("/repo-detail.js", get(repo_detail_js))
         .route("/dialog-toast.js", get(dialog_toast_js))
+        .route("/i18n.js", get(i18n_js))
         .route("/manifest.webmanifest", get(manifest))
         .route("/sw.js", get(service_worker))
         .route("/icon.svg", get(icon_svg))
@@ -101,6 +102,13 @@ async fn repo_detail_js() -> impl IntoResponse {
     (
         [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
         include_str!("../static/repo-detail.js"),
+    )
+}
+
+async fn i18n_js() -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+        include_str!("../static/i18n.js"),
     )
 }
 

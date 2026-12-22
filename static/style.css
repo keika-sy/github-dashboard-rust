@@ -3592,3 +3592,16 @@ body {
     justify-content: center;
   }
 }
+
+/* v0.4.0: kontrol bahasa seukuran aksen */
+@media (max-width: 760px) {
+  .top-nav .lang-control {
+    order: 3;
+    height: 2.9rem;
+    padding-block: 0;
+  }
+  .lang-control .picker-btn {
+    min-height: 2.9rem;
+    padding-block: 0;
+  }
+}
