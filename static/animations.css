@@ -1,0 +1,204 @@
+/* animations.css — lapisan gerak Dasbor GitHub (Dark Liquid Glass).
+   Murni transform/opacity; tidak mengubah layout, ukuran, atau warna.
+   Keadaan tersembunyi HANYA aktif bila animations.js berjalan dan
+   menambahkan .anim-pending — tanpa JS konten tampil normal. */
+
+:root {
+  --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --anim-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* ---------------------------------------------------------- entrance */
+.anim-pending {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.anim-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.65s var(--anim-ease),
+    transform 0.65s var(--anim-ease);
+  transition-delay: calc(var(--anim-i, 0) * 55ms);
+}
+/* Kartu kecil masuk sedikit lebih cepat + skala halus */
+.stat-card.anim-pending,
+.repo-card.anim-pending {
+  transform: translateY(14px) scale(0.985);
+}
+.stat-card.anim-in,
+.repo-card.anim-in {
+  transform: translateY(0) scale(1);
+  transition-duration: 0.55s;
+}
+/* Baris aktivitas geser dari kiri */
+.activity-item.anim-pending {
+  transform: translateX(-12px);
+}
+.activity-item.anim-in {
+  transform: translateX(0);
+  transition-duration: 0.5s;
+}
+
+/* Kepala halaman + toolbar masuk saat muat pertama */
+@keyframes anim-head-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html.anim-ready .page-head {
+  animation: anim-head-in 0.6s var(--anim-ease) both;
+}
+html.anim-ready .toolbar {
+  animation: anim-head-in 0.6s var(--anim-ease) 0.08s both;
+}
+html.anim-ready .site-footer {
+  animation: anim-head-in 0.6s var(--anim-ease) 0.15s both;
+}
+
+/* --------------------------------------------------- hover (desktop) */
+@media (hover: hover) and (pointer: fine) {
+  .repo-card,
+  .stat-card {
+    will-change: transform;
+  }
+  .repo-card:hover,
+  .stat-card:hover {
+    transform: translateY(-4px);
+  }
+  .repo-card:active,
+  .stat-card:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+  /* Ikon statistik ikut terangkat halus */
+  .stat-card .stat-icon {
+    transition: transform 0.35s var(--anim-spring);
+  }
+  .stat-card:hover .stat-icon {
+    transform: translateY(-2px) scale(1.08);
+  }
+  /* Ikon brand berputar lembut */
+  .brand i {
+    display: inline-block;
+    transition: transform 0.5s var(--anim-spring);
+  }
+  .brand:hover i {
+    transform: rotate(-10deg) scale(1.12);
+  }
+  /* Panah tombol utama meluncur */
+  .btn-primary i {
+    transition: transform 0.3s var(--anim-ease);
+  }
+  .btn-primary:hover i {
+    transform: translateX(3px);
+  }
+  /* Ikon muat ulang berputar saat hover */
+  #refresh-btn i {
+    transition: transform 0.55s var(--anim-ease);
+  }
+  #refresh-btn:hover i {
+    transform: rotate(180deg);
+  }
+  /* Sel heatmap membesar saat disorot */
+  .contrib-cell {
+    transition: transform 0.18s var(--anim-ease);
+  }
+  #contrib-grid .contrib-cell:hover {
+    transform: scale(1.45);
+  }
+}
+
+/* Tekan tombol: skala membal (semua perangkat) */
+.btn:active,
+.picker-btn:active,
+#menu-btn:active {
+  transform: scale(0.96);
+}
+.btn,
+.picker-btn,
+#menu-btn {
+  transition:
+    transform 0.18s var(--anim-spring),
+    background 0.18s var(--anim-ease),
+    box-shadow 0.18s var(--anim-ease),
+    filter 0.18s var(--anim-ease),
+    opacity 0.18s var(--anim-ease);
+}
+
+/* ------------------------------------------------- heatmap + donut */
+@keyframes anim-cell-in {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+#contrib-grid.anim-in .contrib-cell {
+  animation: anim-cell-in 0.45s var(--anim-ease) both;
+  animation-delay: calc(var(--anim-i, 0) * 2ms);
+}
+@keyframes anim-donut-in {
+  from { opacity: 0; transform: scale(0.88) rotate(-6deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.language-donut-wrap.anim-in #language-donut,
+#language-donut.anim-in {
+  animation: anim-donut-in 0.8s var(--anim-ease) both;
+}
+.donut-legend-item.anim-pending {
+  transform: translateX(10px);
+}
+.donut-legend-item.anim-in {
+  transform: translateX(0);
+}
+
+/* -------------------------------------------------------- skeleton */
+@keyframes anim-skeleton-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.skeleton {
+  animation: anim-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+/* Avatar profil muncul dengan pop halus saat data tiba */
+@keyframes anim-avatar-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+html.anim-ready .profile-head .avatar,
+html.anim-ready .profile-head img {
+  animation: anim-avatar-pop 0.55s var(--anim-spring) both;
+}
+
+/* ------------------------------------------- hormati reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .anim-pending,
+  .anim-in,
+  .stat-card.anim-pending,
+  .repo-card.anim-pending,
+  .activity-item.anim-pending,
+  .donut-legend-item.anim-pending {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  html.anim-ready .page-head,
+  html.anim-ready .toolbar,
+  html.anim-ready .site-footer,
+  html.anim-ready .profile-head .avatar,
+  html.anim-ready .profile-head img,
+  #contrib-grid.anim-in .contrib-cell,
+  .language-donut-wrap.anim-in #language-donut,
+  #language-donut.anim-in,
+  .skeleton {
+    animation: none !important;
+  }
+  .repo-card:hover,
+  .stat-card:hover,
+  .brand:hover i,
+  .btn-primary:hover i,
+  #refresh-btn:hover i,
+  #contrib-grid .contrib-cell:hover,
+  .btn:active,
+  .picker-btn:active,
+  #menu-btn:active {
+    transform: none !important;
+  }
+}

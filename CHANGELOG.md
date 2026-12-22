@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.1
+
+Lapisan animasi (subagent): entrance stagger panel/kartu, hover lift
+desktop, count-up statistik, heatmap/donut masuk viewport, skeleton
+pulse. Menghormati prefers-reduced-motion.
+
 ## v0.5.0
 
 Menu hamburger di mobile: Muat Ulang, warna aksen, dan bahasa pindah

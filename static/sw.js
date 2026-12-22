@@ -1,15 +1,17 @@
 // Service worker Dasbor GitHub — PWA shell cache.
 // Aset shell: stale-while-revalidate, jadi deploy baru tidak pernah
 // membuat pengguna terjebak JS/CSS lama walau versi cache lupa dinaikkan.
-const CACHE_NAME = "ghdash-v11";
+const CACHE_NAME = "ghdash-v12";
 const SHELL_ASSETS = [
   "/",
-  "/style.css?v=0.5.0",
-  "/i18n.js?v=0.5.0",
-  "/app.js?v=0.5.0",
-  "/features.js?v=0.5.0",
-  "/repo-detail.js?v=0.5.0",
-  "/dialog-toast.js?v=0.5.0",
+  "/style.css?v=0.5.1",
+  "/animations.css?v=0.5.1",
+  "/i18n.js?v=0.5.1",
+  "/app.js?v=0.5.1",
+  "/features.js?v=0.5.1",
+  "/repo-detail.js?v=0.5.1",
+  "/animations.js?v=0.5.1",
+  "/dialog-toast.js?v=0.5.1",
   "/icon.svg",
   "/icon-192.png",
   "/icon-512.png",
