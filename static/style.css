@@ -3628,3 +3628,46 @@ body {
 .repo-grid {
   align-items: start;
 }
+
+/* v0.5.0: menu hamburger mobile */
+#menu-btn {
+  display: none;
+}
+@media (max-width: 760px) {
+  .top-nav #refresh-btn,
+  .top-nav .accent-control,
+  .top-nav .lang-control {
+    display: none;
+  }
+  .top-nav .brand { order: 1; }
+  .top-nav #menu-btn {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    min-height: 2.9rem;
+    padding: 0;
+    margin-left: auto;
+    border-radius: 50%;
+    font-size: 1.05rem;
+  }
+  .top-nav #username-form { order: 3; }
+}
+.menu-option-icon {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  text-align: center;
+  color: var(--mint);
+}
+.menu-option-value {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.menu-option-chevron {
+  flex: 0 0 auto;
+  color: var(--text-2);
+  font-size: 0.8rem;
+}

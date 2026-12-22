@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.0
+
+Menu hamburger di mobile: Muat Ulang, warna aksen, dan bahasa pindah
+ke bottom-sheet; pencarian tetap tampil. Desktop tidak berubah.
+
 ## v0.4.1
 
 Perbaikan review mode English: kamus terjemahan satu lintasan berbatas

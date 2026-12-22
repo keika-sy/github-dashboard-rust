@@ -438,6 +438,110 @@
     window.setTimeout(function () { syncPickerButton(picker); }, 600);
   }
 
+  /* Menu hamburger mobile: Muat Ulang + aksen + bahasa dalam sheet. */
+  function initMenu() {
+    var menuBtn = document.getElementById("menu-btn");
+    if (!menuBtn) return;
+    var sheet = null;
+
+    function currentLabel(selectId) {
+      var select = document.getElementById(selectId);
+      if (!select) return "";
+      var option = select.options[select.selectedIndex];
+      return option ? option.textContent : "";
+    }
+
+    function closeMenu() {
+      if (!sheet || sheet.hidden) return;
+      sheet.classList.remove("is-open");
+      sheet.classList.add("is-closing");
+      var finish = function () {
+        sheet.hidden = true;
+        sheet.classList.remove("is-closing");
+        document.body.style.overflow = "";
+        menuBtn.focus();
+      };
+      if (reducedMotion.matches) finish();
+      else window.setTimeout(finish, 200);
+    }
+
+    function openMenu() {
+      if (!sheet) {
+        sheet = document.createElement("div");
+        sheet.className = "picker-dialog menu-dialog";
+        sheet.hidden = true;
+        sheet.innerHTML =
+          '<div class="picker-backdrop" data-menu-close></div>' +
+          '<div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">' +
+          '  <span class="sheet-handle" aria-hidden="true"></span>' +
+          '  <div class="picker-head">' +
+          '    <h2 id="menu-title" class="picker-title">Menu</h2>' +
+          '    <button type="button" class="picker-close" data-menu-close aria-label="Tutup menu">' +
+          '      <i class="fa-solid fa-xmark" aria-hidden="true"></i>' +
+          "    </button>" +
+          "  </div>" +
+          '  <div class="picker-list menu-list"></div>' +
+          "</div>";
+        document.body.appendChild(sheet);
+        sheet.addEventListener("click", function (event) {
+          if (event.target.closest("[data-menu-close]")) closeMenu();
+        });
+        sheet.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") closeMenu();
+        });
+        attachSheetSwipe(sheet.querySelector(".picker-sheet"), closeMenu);
+      }
+      var list = sheet.querySelector(".menu-list");
+      list.innerHTML = "";
+      var rows = [
+        { icon: "fa-rotate-right", label: "Muat Ulang", value: "",
+          action: function () {
+            closeMenu();
+            var refresh = document.getElementById("refresh-btn");
+            if (refresh) refresh.click();
+          } },
+        { icon: "fa-palette", label: "Warna aksen", value: currentLabel("accent-select"),
+          action: function () { openPickerFromMenu("accent-select"); } },
+        { icon: "fa-globe", label: "Bahasa", value: currentLabel("lang-select"),
+          action: function () { openPickerFromMenu("lang-select"); } },
+      ];
+      rows.forEach(function (row) {
+        var item = document.createElement("button");
+        item.type = "button";
+        item.className = "picker-option menu-option";
+        item.innerHTML =
+          '<i class="fa-solid ' + row.icon + ' menu-option-icon" aria-hidden="true"></i>' +
+          '<span class="picker-option-label"></span>' +
+          '<span class="menu-option-value"></span>' +
+          '<i class="fa-solid fa-chevron-right menu-option-chevron" aria-hidden="true"></i>';
+        item.querySelector(".picker-option-label").textContent = row.label;
+        item.querySelector(".menu-option-value").textContent = row.value;
+        item.addEventListener("click", row.action);
+        list.appendChild(item);
+      });
+      sheet.hidden = false;
+      document.body.style.overflow = "hidden";
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          sheet.classList.add("is-open");
+          var first = list.querySelector(".menu-option");
+          if (first) first.focus();
+        });
+      });
+    }
+
+    function openPickerFromMenu(selectId) {
+      closeMenu();
+      window.setTimeout(function () {
+        var select = document.getElementById(selectId);
+        var pickerBtn = select && select.parentNode.querySelector(".picker-btn");
+        if (pickerBtn) pickerBtn.click();
+      }, reducedMotion.matches ? 0 : 220);
+    }
+
+    menuBtn.addEventListener("click", openMenu);
+  }
+
   function init() {
     enhanceSelect("accent-select", {
       title: "Warna aksen",
@@ -455,6 +559,8 @@
       title: "Saring aktivitas",
       toastLabel: "Filter aktivitas",
     });
+
+    initMenu();
 
     window.addEventListener("offline", function () {
       showToast({
