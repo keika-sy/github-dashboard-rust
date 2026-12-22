@@ -92,10 +92,11 @@
    * Fitur 1 — Heatmap kontribusi
    * ================================================================ */
 
-  const MONTHS_ID = [
-    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-    "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
-  ];
+  const MONTHS_ID = window.GHLang === "en"
+    ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    : ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+       "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
   /** "2026-12-21" -> "21 Des 2026" tanpa geser zona waktu. */
   function fmtDayId(isoDate) {
@@ -292,7 +293,7 @@
       const label =
         "Distribusi bahasa: " +
         segments
-          .map((s) => s.language + " " + s.pct.toFixed(1).replace(".", ",") + "%")
+          .map((s) => s.language + " " + s.pct.toLocaleString(window.GHLang === "en" ? "en-US" : "id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%")
           .join(", ");
       donutEl.innerHTML =
         '<div class="donut-chart" role="img" aria-label="' +
@@ -310,7 +311,7 @@
             '<span class="donut-legend-dot" style="background:' + s.color + '" aria-hidden="true"></span>' +
             "<span>" + escapeHtml(s.language) + "</span>" +
             "<strong>" +
-            escapeHtml(s.pct.toFixed(1).replace(".", ",")) + "%" +
+            escapeHtml(s.pct.toLocaleString(window.GHLang === "en" ? "en-US" : "id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })) + "%" +
             "</strong>" +
             "<span class=\"donut-repos\">" + escapeHtml(fmtNumber(s.repos)) + " repo</span>" +
             "</div>"
@@ -504,7 +505,7 @@
       { key: "stars", icon: "fa-solid fa-star", label: "Total Bintang", value: Number(s.total_stars) || 0 },
       { key: "forks", icon: "fa-solid fa-code-fork", label: "Total Fork", value: Number(s.total_forks) || 0 },
       { key: "followers", icon: "fa-solid fa-users", label: "Pengikut", value: Number(p.followers) || 0 },
-      { key: "following", icon: "fa-solid fa-user-plus", label: "Mengikuti", value: Number(p.following) || 0 },
+      { key: "following", icon: "fa-solid fa-user-plus", label: "Mengikuti", value: Number(p.following) || 0, neutral: true },
       { key: "issues", icon: "fa-solid fa-circle-dot", label: "Issue Terbuka", value: Number(s.total_open_issues) || 0, lowerBetter: true },
     ];
   }
@@ -515,7 +516,7 @@
     const rows = metrics
       .map((m, i) => {
         const rival = opponentMetrics[i] ? opponentMetrics[i].value : 0;
-        const winner = m.lowerBetter ? m.value < rival : m.value > rival;
+        const winner = !m.neutral && (m.lowerBetter ? m.value < rival : m.value > rival);
         return (
           '<div class="compare-row' + (winner ? " is-winner" : "") + '">' +
           '<span><i class="' + m.icon + '" aria-hidden="true"></i> ' +

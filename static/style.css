@@ -3605,3 +3605,26 @@ body {
     padding-block: 0;
   }
 }
+
+/* v0.4.1: perbaikan review English + visual */
+.repo-detail-lang-bar {
+  display: flex;
+}
+.repo-detail-lang-bar > .repo-detail-lang-segment {
+  display: block;
+  flex: 0 0 auto;
+  height: 100%;
+}
+@media (min-width: 761px) {
+  #donut-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #activity-list {
+    max-height: 42rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+.repo-grid {
+  align-items: start;
+}

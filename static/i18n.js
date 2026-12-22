@@ -127,16 +127,59 @@
     "Data diekspor sebagai JSON.": "Data exported as JSON.",
     "Aplikasi terpasang.": "App installed.",
     "Tidak ada koneksi internet. Coba lagi saat online.":
-      "No internet connection. Try again when online."
+      "No internet connection. Try again when online.",
+    "bulan lalu": "months ago",
+    "tahun lalu": "years ago",
+    "Tidak ada deskripsi.": "No description.",
+    "Belum ada rilis.": "No releases yet.",
+    "aktivitas terbaru": "recent activities",
+    "Komentar Issue": "Issue Comment",
+    "Komentar Review PR": "PR Review Comment",
+    "Komentar Commit": "Commit Comment",
+    "Dipublikasikan": "Published",
+    "Membuat": "Created",
+    "Menghapus": "Deleted",
+    "Anggota": "Member",
+    "Nama pengguna pembanding": "Username to compare",
+    "Bahasa Teratas": "Top Language",
+    "Tautan dasbor": "Dashboard link for",
+    "Memuat data GitHub untuk": "Loading GitHub data for",
+    "Memuat kontribusi": "Loading contributions",
+    "Memuat grafik kontribusi": "Loading contribution graph",
+    "Memuat profil": "Loading profile",
+    "Memuat statistik": "Loading statistics",
+    "Memuat daftar bahasa": "Loading language list",
+    "Memuat aktivitas terbaru": "Loading recent activity",
+    "Memuat daftar repositori": "Loading repository list",
+    "Memuat detail": "Loading details for",
+    "Gagal memuat detail repo": "Failed to load repository details",
+    "Lewati ke konten utama": "Skip to main content",
+    "Navigasi utama": "Main navigation",
+    "beranda": "home",
+    "Sematkan": "Pin",
+    "Distribusi bahasa pemrograman": "Programming language distribution",
+    "Heatmap kontribusi": "Contribution heatmap",
+    "Pilih bahasa": "Choose language",
+    "Notifikasi": "Notifications",
+    "pilihan": "options",
+    "Tentang": "About",
+    "Ukuran": "Size"
   };
   var KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
+  /* Satu lintasan dengan batas kata: "repo" tidak lagi merusak
+     "repositori", dan hasil terjemahan tidak diterjemahkan ulang. */
+  var PATTERN = new RegExp(
+    "(?<![A-Za-z])(" + KEYS.map(function (k) {
+      return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|") + ")(?![A-Za-z])", "g");
 
   function translateText(text) {
-    var out = text;
-    for (var i = 0; i < KEYS.length; i++) {
-      if (out.indexOf(KEYS[i]) !== -1) out = out.split(KEYS[i]).join(DICT[KEYS[i]]);
-    }
-    return out;
+    return text.replace(PATTERN, function (m) { return DICT[m]; })
+      .replace(/\b1 repos\b/g, "1 repo")
+      .replace(/\b1 days ago\b/g, "1 day ago")
+      .replace(/\b1 months ago\b/g, "1 month ago")
+      .replace(/\b1 hours ago\b/g, "1 hour ago")
+      .replace(/\b1 minutes ago\b/g, "1 minute ago");
   }
 
   function translateNode(root) {

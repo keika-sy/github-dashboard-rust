@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.1
+
+Perbaikan review mode English: kamus terjemahan satu lintasan berbatas
+kata (tidak lagi merusak "repositori"), frasa bocor dilengkapi, format
+persen/bulan mengikuti locale, bar bahasa modal bersegmen warna,
+trofi banding Following dinetralkan.
+
 ## v0.4.0
 
 Bahasa Inggris: pemilih bahasa Indonesia/English di nav, tersimpan di
