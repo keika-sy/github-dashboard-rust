@@ -153,10 +153,10 @@
     var stats =
       '<div class="repo-detail-stats">' +
       stat("fa-star", repo.stargazers_count, "Bintang") +
-      stat("fa-code-fork", repo.forks_count, "Fork") +
-      stat("fa-circle-dot", repo.open_issues_count, "Issue") +
+      stat("fa-code-fork", repo.forks_count, "Forks") +
+      stat("fa-circle-dot", repo.open_issues_count, "Issues") +
       stat("fa-eye", repo.watchers_count, "Pengamat") +
-      stat("fa-database", repo.size, "KB") +
+      stat("fa-database", fmtSize(repo.size), "") +
       "</div>";
 
     var langHtml = "";
@@ -178,7 +178,7 @@
           '<span class="repo-detail-lang-pct">' + fmtPercent(lang.percent) + "</span></li>";
       }).join("");
       langHtml =
-        '<section class="repo-detail-section"><h3><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Bahasa</h3>' +
+        '<section class="repo-detail-section"><h3><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Bahasa Pemrograman</h3>' +
         '<div class="repo-detail-lang-bar">' + segments + "</div>" +
         '<ul class="repo-detail-lang-legend">' + legend + "</ul></section>";
     }
@@ -258,9 +258,17 @@
     }
   }
 
+  function fmtSize(kb) {
+    var n = Number(kb) || 0;
+    var locale = window.GHLang === "en" ? "en-US" : "id-ID";
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toLocaleString(locale, { maximumFractionDigits: 2 }) + " GB";
+    if (n >= 1024) return (n / 1024).toLocaleString(locale, { maximumFractionDigits: 1 }) + " MB";
+    return fmtNumber(n) + " KB";
+  }
+
   function fmtPercent(value) {
     var pct = Number(value) || 0;
-    if (pct > 0 && pct < 0.1) return "<0,1%";
+    if (pct > 0 && pct < 0.1) return window.GHLang === "en" ? "<0.1%" : "<0,1%";
     return pct.toLocaleString((window.GHLang === "en" ? "en-US" : "id-ID"), { maximumFractionDigits: 1 }) + "%";
   }
 

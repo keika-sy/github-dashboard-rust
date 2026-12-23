@@ -264,7 +264,7 @@ function renderProfile(profile) {
   }
   meta.push(
     '<span><i class="fa-solid fa-code" aria-hidden="true"></i> ' +
-      escapeHtml(fmtNumber(profile.public_gists)) + " gist publik</span>"
+      escapeHtml(fmtNumber(profile.public_gists)) + (Number(profile.public_gists) === 1 ? " gist publik" : " gist publik") + "</span>"
   );
 
   els.profileCard.innerHTML =
@@ -539,7 +539,7 @@ async function loadDashboard(user) {
   const seq = ++requestSeq;
 
   setLoading(true);
-  setStatus("Memuat data GitHub untuk @" + username + "...", "loading");
+  setStatus("Memuat data GitHub untuk @" + username + "…", "loading");
   renderLoading();
 
   try {

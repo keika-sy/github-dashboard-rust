@@ -163,7 +163,20 @@
     "Notifikasi": "Notifications",
     "pilihan": "options",
     "Tentang": "About",
-    "Ukuran": "Size"
+    "Ukuran": "Size",
+    "Belum ada data kontribusi untuk pengguna ini.": "No contribution data for this user yet.",
+    "Belum ada data bahasa untuk grafik.": "No language data for the chart yet.",
+    "User ini belum punya repositori publik.": "This user has no public repositories yet.",
+    "kontribusi": "contributions",
+    "repositori": "repositories",
+    "Sematkan repo": "Pin repository",
+    "Lepas pin": "Unpin",
+    "Tutup notifikasi": "Close notification",
+    "Tutup pilihan": "Close options",
+    "Tutup menu": "Close menu",
+    "Tutup detail repositori": "Close repository details",
+    "dari": "of",
+    "aktivitas terbaru": "recent activities"
   };
   var KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
   /* Satu lintasan dengan batas kata: "repo" tidak lagi merusak
@@ -179,7 +192,10 @@
       .replace(/\b1 days ago\b/g, "1 day ago")
       .replace(/\b1 months ago\b/g, "1 month ago")
       .replace(/\b1 hours ago\b/g, "1 hour ago")
-      .replace(/\b1 minutes ago\b/g, "1 minute ago");
+      .replace(/\b1 minutes ago\b/g, "1 minute ago")
+      .replace(/\b1 public gists\b/g, "1 public gist")
+      .replace(/\b1 contributions\b/g, "1 contribution")
+      .replace(/\b1 repositories\b/g, "1 repository");
   }
 
   function translateNode(root) {
@@ -191,7 +207,8 @@
       var next = translateText(node.nodeValue);
       if (next !== node.nodeValue) node.nodeValue = next;
     }
-    var els = root.querySelectorAll ? root.querySelectorAll("[placeholder],[title],[aria-label]") : [];
+    var els = root.querySelectorAll ? Array.from(root.querySelectorAll("[placeholder],[title],[aria-label]")) : [];
+    if (root.nodeType === 1) els.unshift(root);
     els.forEach(function (el) {
       ["placeholder", "title", "aria-label"].forEach(function (attr) {
         var v = el.getAttribute(attr);
@@ -222,10 +239,14 @@
         if (m.type === "characterData") {
           m.target.nodeValue = translateText(m.target.nodeValue);
         }
+        if (m.type === "attributes" && m.target.nodeType === 1) {
+          var av = m.target.getAttribute(m.attributeName);
+          if (av) m.target.setAttribute(m.attributeName, translateText(av));
+        }
       });
-      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] });
     });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] });
   }
 
   if (document.readyState === "loading") {

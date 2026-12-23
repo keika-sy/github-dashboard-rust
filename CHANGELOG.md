@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.7
+
+Mode English dibersihkan: empty state, tooltip, label aksesibilitas, dan format locale.
+
 ## v0.5.6
 
 Perbaikan lanjutan empty state kontribusi: grid heatmap menjadi block saat kosong.

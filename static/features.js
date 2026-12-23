@@ -195,7 +195,7 @@
     }
     if (totalEl) {
       totalEl.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Memuat kontribusi...';
+        '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Memuat kontribusi…';
     }
     try {
       const data = await fetchJson(
@@ -471,14 +471,14 @@
     for (let h = 1; h < 24; h += 1) {
       if (perHour[h] > perHour[busiestHour]) busiestHour = h;
     }
-    const hourLabel = String(busiestHour).padStart(2, "0") + ".00";
+    const hourLabel = window.GHLang === "en" ? String(((busiestHour + 11) % 12) + 1).padStart(2, "0") + ":00 " + (busiestHour < 12 ? "AM" : "PM") : String(busiestHour).padStart(2, "0") + ".00";
 
     patternEl.innerHTML =
       bars +
       '<p class="activity-pattern-note">' +
       '<i class="fa-solid fa-clock" aria-hidden="true"></i> Jam tersibuk: <strong>' +
       escapeHtml(hourLabel) +
-      " WIB</strong> (" +
+      (window.GHLang === "en" ? "" : " WIB") + "</strong> (" +
       escapeHtml(fmtNumber(perHour[busiestHour])) +
       " dari " +
       escapeHtml(fmtNumber(counted)) +
