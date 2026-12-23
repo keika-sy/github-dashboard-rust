@@ -103,6 +103,7 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ""));
     if (!m) return String(isoDate || "-");
     const month = MONTHS_ID[Number(m[2]) - 1] || m[2];
+    if (window.GHLang === "en") return month + " " + Number(m[3]) + ", " + m[1];
     return Number(m[3]) + " " + month + " " + m[1];
   }
 

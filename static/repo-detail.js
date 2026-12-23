@@ -253,7 +253,7 @@
     function stat(icon, value, label) {
       return '<div class="repo-detail-stat">' +
         '<i class="fa-solid ' + icon + '" aria-hidden="true"></i> ' +
-        '<span class="repo-detail-stat-value">' + fmtNumber(value) + "</span> " +
+        '<span class="repo-detail-stat-value">' + (typeof value === "string" ? escapeHtml(value) : fmtNumber(value)) + "</span> " +
         '<span class="repo-detail-stat-label">' + escapeHtml(label) + "</span></div>";
     }
   }

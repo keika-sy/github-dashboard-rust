@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.8
+
+Sisa mode English: empty state repo, ukuran repo, tanggal heatmap.
+
 ## v0.5.7
 
 Mode English dibersihkan: empty state, tooltip, label aksesibilitas, dan format locale.

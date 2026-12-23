@@ -166,7 +166,7 @@
     "Ukuran": "Size",
     "Belum ada data kontribusi untuk pengguna ini.": "No contribution data for this user yet.",
     "Belum ada data bahasa untuk grafik.": "No language data for the chart yet.",
-    "User ini belum punya repositori publik.": "This user has no public repositories yet.",
+    "Pengguna ini belum punya repositori publik.": "This user has no public repositories yet.",
     "kontribusi": "contributions",
     "repositori": "repositories",
     "Sematkan repo": "Pin repository",
