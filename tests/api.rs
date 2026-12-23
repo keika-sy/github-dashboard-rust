@@ -214,8 +214,8 @@ fn manifest_is_valid_installable_pwa() {
 #[test]
 fn service_worker_caches_shell_and_bypasses_api() {
     assert!(
-        SERVICE_WORKER.contains("ghdash-v19"),
-        "sw.js must use the ghdash-v19 cache version"
+        SERVICE_WORKER.contains("ghdash-v20"),
+        "sw.js must use the ghdash-v20 cache version"
     );
     for asset in [
         "/style.css",
