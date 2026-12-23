@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.6
+
+Perbaikan lanjutan empty state kontribusi: grid heatmap menjadi block saat kosong.
+
 ## v0.5.5
 
 Perbaikan empty state kontribusi yang terkompresi di dalam grid heatmap.

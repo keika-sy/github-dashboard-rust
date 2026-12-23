@@ -1,6 +1,6 @@
 [package]
 name = "github-dashboard-rust"
-version = "0.5.5"
+version = "0.5.6"
 edition = "2021"
 license = "MIT"
 description = "GitHub dashboard web app built with Rust and Axum"
