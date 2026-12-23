@@ -7,7 +7,7 @@
 Dasbor profil GitHub satu halaman, ditulis dengan Rust.
 
 [![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
-[![Versi](https://img.shields.io/badge/versi-0.5.4-6ee7b7)](CHANGELOG.md)
+[![Versi](https://img.shields.io/badge/versi-0.5.5-6ee7b7)](CHANGELOG.md)
 [![Lisensi](https://img.shields.io/badge/lisensi-MIT-blue)](LICENSE)
 
 [Fitur](#fitur) · [Mulai Cepat](#mulai-cepat) · [API](docs/api.md) · [Changelog](CHANGELOG.md)
@@ -75,7 +75,7 @@ respons, dan kode error ada di [docs/api.md](docs/api.md).
 
 ## Status
 
-Versi 0.5.4, dipakai harian oleh pemiliknya dan di-deploy sebagai service
+Versi 0.5.5, dipakai harian oleh pemiliknya dan di-deploy sebagai service
 systemd di balik Cloudflare Tunnel. Data yang ditampilkan adalah data
 publik GitHub; tanpa token, permintaan tunduk pada rate limit GitHub dan
 dibantu cache lima menit. Riwayat perubahan ada di

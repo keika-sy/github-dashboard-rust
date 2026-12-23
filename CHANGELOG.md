@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.5
+
+Perbaikan empty state kontribusi yang terkompresi di dalam grid heatmap.
+
 ## v0.5.4
 
 Kartu repo: judul dan tombol pin sejajar satu baris.
